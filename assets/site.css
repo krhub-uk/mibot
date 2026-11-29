@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+:root{--green:#2e9e5b;--green-dk:#1f6e40;--amber:#f5a623;--ink:#1d2a24;--muted:#5b6b62;--bg:#f6faf7;--card:#fff;--line:#d8e5dc}
+@media (prefers-color-scheme:dark){:root{--ink:#e6f0ea;--muted:#9fb3a7;--bg:#111814;--card:#18221c;--line:#2a3830;--green-dk:#5fd08f}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+a{color:var(--green-dk);text-underline-offset:3px}
+.top{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font:600 1.3rem "Fredoka",sans-serif}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+main{max-width:720px;margin:0 auto;padding:28px 20px 48px}
+h1,h2{font-family:"Fredoka",sans-serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
+h1{font-size:2rem}
+.eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.link{font-family:ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.soon{background:var(--card);border:2px dashed var(--amber);border-radius:14px;padding:18px 20px;margin:22px 0}
+.soon strong{color:var(--green-dk)}
+.btn{display:inline-block;background:var(--green);color:#fff;font:600 1.1rem "Fredoka",sans-serif;padding:14px 22px;border-radius:12px;text-decoration:none}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.tip{border-left:5px solid var(--amber);padding:6px 14px;color:var(--muted)}
+ul.idx{padding-left:1.1em}
+footer{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}

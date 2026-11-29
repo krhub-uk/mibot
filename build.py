@@ -1,0 +1,194 @@
+"""Generate the mibot.krhub.uk holding-page skeleton (plan v1.0 link list)."""
+import os, shutil, html, sys
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/mibot"
+
+# (slug, title, section, blurb)
+PAGES = [
+    # site-wide
+    ("parts", "Parts by bag", "Your parts", "Every part, numbered by bag (3-02 = bag 3, item 2), with links to buy."),
+    ("help", "Getting help", "Help", "Stuck? Where to ask, and what to tell us so we can help."),
+    ("updates", "For helpers: how updates work", "Back pages", "How miBot checks for new code over Wi-Fi, and how to roll back."),
+    # front
+    ("start", "How to use this book", "Front pages", "Beginner and Assisted steps, QR codes, wire colours and your two guides."),
+    ("power", "Power for your bench", "Front pages", "The tested bench supply, plus other options."),
+    ("prep", "Prep first: done for you before you start", "Front pages", "The soldering and drilling your helper does first."),
+    # part 1
+    *[(f"l{n}", f"Training {n}", "Part 1 · How to Train Your miBot", f"Training {n}'s tested code will live here.") for n in range(1, 13)],
+    ("1a2", "Parts with no code", "Part 1 · How to Train Your miBot", "LEDs, resistors, capacitors and transistors."),
+    ("meter", "How to Train Your Multimeter", "Part 1 · How to Train Your miBot", "Continuity, voltage and reading a resistor."),
+    ("rescue", "Rescue parts from old electronics", "Part 1 · How to Train Your miBot", "The treasure hunt: Diamond, Gold, Silver and Bronze."),
+    ("c1", "Challenge: Running lights", "Part 1 · How to Train Your miBot", "Eight LEDs in a row; the dial sets the speed."),
+    ("c2", "Challenge: Scanner headlights", "Part 1 · How to Train Your miBot", "Dials for speed and colour, a switch for rainbow."),
+    ("c3", "Challenge: Defuse the box", "Part 1 · How to Train Your miBot", "A countdown on the screen. Pull the right wire!"),
+    # part 2
+    ("1a5", "Modules 1: lights, motion, sonar", "Part 2 · Build miBot", "Sensors that trigger things."),
+    ("1a6", "Modules 2: the colour screen", "Part 2 · Build miBot", "miBot's real face."),
+    ("1a7", "Modules 3: voice and both ears", "Part 2 · Build miBot", "Sound and face together."),
+    ("1a8", "Modules 4: everything on the bench", "Part 2 · Build miBot", "Roll-call, then motion and camera."),
+    ("1a9", "Modules 5: Wi-Fi and AI", "Part 2 · Build miBot", "Connect miBot to Claude or your preferred AI."),
+    ("ch6", "Updates over Wi-Fi", "Part 2 · Build miBot", "New code without plugging in."),
+    ("body", "Choose your body", "Part 2 · Build miBot", "Greyboard (tested) or 3D print (not tested by us)."),
+    ("1b1", "Body 1: Cut it", "Part 2 · Build miBot", "Patterns, steel ruler, outside edges first."),
+    ("patterns", "Body pattern sheets", "Part 2 · Build miBot", "Printable cut sheets for the greyboard body."),
+    ("1b2", "Body 2: Glue it", "Part 2 · Build miBot", "Harden edges, square on the jig, a lid that lifts."),
+    ("1b3", "Body 3: Holes, bumper and ears", "Part 2 · Build miBot", "Every hole before paint, a springy bumper, quiet ears."),
+    ("paint", "Body 4: Paint it", "Part 2 · Build miBot", "Your own colours."),
+    ("1b4", "Track drive", "Part 2 · Build miBot", "Motors into the tracks."),
+    ("solder", "Soldering practice", "Part 2 · Build miBot", "Good joints, a tinned tip, fixing bridges."),
+    ("1b5", "The shelf", "Part 2 · Build miBot", "The brain's circuit board and power-up checks."),
+    ("1b6", "The wiring harness", "Part 2 · Build miBot", "One plug from lid to tub."),
+    ("1b7", "Your build log", "Part 2 · Build miBot", "Photos of where everything goes."),
+    ("1f1", "Finish line: it all fits", "Part 2 · Build miBot", "The All systems check, then: It's doing a thing!"),
+    ("print", "3D-print body", "Part 2 · Build miBot", "STL and .scad files for the printed body (not tested by us)."),
+    # part 3
+    ("tricks", "How changing code works", "Part 3 · Teach it tricks", "Change, upload, test, fix. Save the last good copy."),
+    ("name", "Give me a name", "Part 3 · Teach it tricks", "Your own wake word."),
+    ("b4", "Pet me", "Part 3 · Teach it tricks", "Stroke the roof: purr."),
+    ("whoops", "Whoops", "Part 3 · Teach it tricks", "Edge: looks down, reverses. Bleep bleep."),
+    ("ouch", "Ouch", "Part 3 · Teach it tricks", "Bumper: wince, backs off."),
+    ("turbo", "Turbo", "Part 3 · Teach it tricks", "Top speed: go-fast face, zoom."),
+    ("fright", "Fright", "Part 3 · Teach it tricks", "Loud bang: wide eyes."),
+    ("bored", "Bored", "Part 3 · Teach it tricks", "Nobody moves: yawns, sleeps."),
+    ("explore", "Exploring", "Part 3 · Teach it tricks", "Dish sweeps, scanner lights."),
+    ("listen", "Listening", "Part 3 · Teach it tricks", "Talking: ear-tilt face."),
+    ("emergency", "Emergency", "Part 3 · Teach it tricks", "Tipped over: red lights."),
+    ("dark", "Can't see", "Part 3 · Teach it tricks", "Dark: headlights on."),
+    ("b5", "Lights that mean something", "Part 3 · Teach it tricks", "Reversing, indicators, disco."),
+    ("dance", "Dance mode", "Part 3 · Teach it tricks", "Routine, dancing face, party lights."),
+    ("standby", "Standby", "Part 3 · Teach it tricks", "Digital rain while waiting or updating."),
+    ("check", "All systems check", "Part 3 · Teach it tricks", "Every module tested in turn, with a tick each."),
+    ("house", "Around the house", "Part 3 · Teach it tricks", "Reacts to other devices."),
+    # part 4
+    ("s2", "Stage 2: Portable", "Part 4 · What comes next", "Battery, tap-on button, a simple dock."),
+    ("s3", "Stage 3: The Garage", "Part 4 · What comes next", "Speakers and a test bench."),
+    ("s5", "Stage 5: Buddy to buddy", "Part 4 · What comes next", "Greetings and walkie-talkie."),
+    ("more", "More ideas", "Part 4 · What comes next", "Where to go after the book."),
+    # back
+    ("filming", "Filming your build", "Back pages", "Staying safe on camera, and sharing your build."),
+    ("glossary", "Glossary", "Back pages", "Words from the book, in plain English."),
+    ("wires", "Wire chart", "Back pages", "Wire sizes (AWG and copper diameter), where each is used on miBot, safe current, measuring unlabelled wire, and spotting copper-clad aluminium."),
+    ("labels", "Tub and bag labels", "Back pages", "Print-and-stick labels for project tubs and part bags."),
+    ("pins", "Pin map cheat-sheet", "Back pages", "Which pin does what."),
+    ("scores", "Scoreboard and ranks", "Back pages", "Apprentice to Master Builder."),
+    ("learn", "Want to know more?", "Back pages", "The reading list: Arduino, Espressif, Adafruit, Random Nerd Tutorials."),
+    ("thanks", "Thank yous", "Back pages", "Credits to the original makers who inspired miBot."),
+]
+
+CSS = """@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+:root{--green:#2e9e5b;--green-dk:#1f6e40;--amber:#f5a623;--ink:#1d2a24;--muted:#5b6b62;--bg:#f6faf7;--card:#fff;--line:#d8e5dc}
+@media (prefers-color-scheme:dark){:root{--ink:#e6f0ea;--muted:#9fb3a7;--bg:#111814;--card:#18221c;--line:#2a3830;--green-dk:#5fd08f}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+a{color:var(--green-dk);text-underline-offset:3px}
+.top{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font:600 1.3rem "Fredoka",sans-serif}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+main{max-width:720px;margin:0 auto;padding:28px 20px 48px}
+h1,h2{font-family:"Fredoka",sans-serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
+h1{font-size:2rem}
+.eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.link{font-family:ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.soon{background:var(--card);border:2px dashed var(--amber);border-radius:14px;padding:18px 20px;margin:22px 0}
+.soon strong{color:var(--green-dk)}
+.btn{display:inline-block;background:var(--green);color:#fff;font:600 1.1rem "Fredoka",sans-serif;padding:14px 22px;border-radius:12px;text-decoration:none}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.tip{border-left:5px solid var(--amber);padding:6px 14px;color:var(--muted)}
+ul.idx{padding-left:1.1em}
+footer{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}
+"""
+
+def page(title, body, depth):
+    root = "../" * depth
+    return f"""<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)} · miBot</title>
+<link rel="stylesheet" href="{root}assets/site.css">
+</head>
+<body>
+<header class="top"><span class="dot" aria-hidden="true"></span><a href="{root or './'}">miBot</a></header>
+<main>
+{body}
+</main>
+<footer>miBot · Wire it · Code it · Build it. Code is MIT licensed; guides are CC BY 4.0. <a href="{root}thanks/">Thank yous</a> · <a href="{root}help/">Getting help</a></footer>
+</body>
+</html>
+"""
+
+def holding(slug, title, section, blurb):
+    t = html.escape(title)
+    body = f"""<p class="eyebrow">{html.escape(section)}</p>
+<h1>{t}</h1>
+<p>{html.escape(blurb)}</p>
+<div class="soon"><strong>Coming soon.</strong> This page will hold everything for <em>{t}</em>: the tested code with a copy button, a download, and the full chapter. Your QR code is working, so keep the book handy and check back.</div>
+<p class="tip">In doubt? Stop and check.</p>
+<p>Short link: <span class="link">mibot.krhub.uk/{slug}</span></p>"""
+    return page(title, body, 1)
+
+def landing():
+    sections = {}
+    for s, t, sec, _ in PAGES:
+        sections.setdefault(sec, []).append((s, t))
+    idx = "\n".join(
+        f"<h2>{html.escape(sec)}</h2>\n<ul class=\"idx\">" +
+        "".join(f'<li><a href="{s}/">{html.escape(t)}</a> <span class="link">/{s}</span></li>' for s, t in items) +
+        "</ul>" for sec, items in sections.items())
+    body = f"""<p class="eyebrow">Free book · Wire it · Code it · Build it</p>
+<h1>Build your own miBot</h1>
+<p>miBot is a desk buddy you wire, code and build yourself, one training at a time. The book is free for everyone.</p>
+<p><a class="btn" href="#" aria-disabled="true">Download the free book (coming before Christmas)</a></p>
+<div class="soon"><strong>The site is being built.</strong> Every page the book links to is already here; the code and downloads arrive as each chapter is tested.</div>
+{idx}"""
+    return page("Build your own miBot", body, 0)
+
+NOT_FOUND = """<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not found · miBot</title><link rel="stylesheet" href="/assets/site.css">
+<script>
+(function(){var p=location.pathname,l=p.toLowerCase().replace(/\\/+$/,'');
+ if(l!==p.replace(/\\/+$/,'')&&l){location.replace(l+'/'+location.search+location.hash);}})();
+</script></head>
+<body><header class="top"><span class="dot" aria-hidden="true"></span><a href="/">miBot</a></header>
+<main><h1>Whoops! miBot can't find that page</h1>
+<p>Check the short link in your book (all lower case, like <span class="link">mibot.krhub.uk/l3</span>), or start from the <a href="/">home page</a>.</p>
+<p class="tip">Still stuck? Start fresh.</p></main></body></html>
+"""
+
+def main():
+    if os.path.exists(OUT):
+        for name in os.listdir(OUT):
+            if name == ".git":
+                continue
+            p = os.path.join(OUT, name)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
+    os.makedirs(os.path.join(OUT, "go"), exist_ok=True)
+    w = lambda rel, txt: open(os.path.join(OUT, rel), "w", encoding="utf-8").write(txt)
+    w("assets/site.css", CSS)
+    w("index.html", landing())
+    w("404.html", NOT_FOUND)
+    w("CNAME", "mibot.krhub.uk\n")
+    w(".nojekyll", "")
+    w("go/README.md", "Redirect pages for 'Want to know more?' links: go/<chapter-link>-<n>/index.html. Targets arrive from 6 by 9 Dec.\n")
+    slugs = [p[0] for p in PAGES]
+    assert len(slugs) == len(set(slugs)), "duplicate slug"
+    for s, t, sec, b in PAGES:
+        os.makedirs(os.path.join(OUT, s), exist_ok=True)
+        w(f"{s}/index.html", holding(s, t, sec, b))
+    w("links.txt", "\n".join(["/"] + [f"/{s}" for s in slugs]) + "\n")
+    w("README.md", """# mibot.krhub.uk
+
+The free companion site for the miBot book. Every short link printed in the book is a folder here with its own `index.html`, so a QR code never breaks.
+
+- `links.txt` lists every printed link (frozen 12 Dec 2026).
+- Code is published only from Test_Bench_Library, once its README says "passed on Kyle's buddy".
+- `go/<chapter-link>-<n>/` are the only redirects ("Want to know more?").
+- Licences: code MIT, guides CC BY 4.0.
+""")
+    print(f"{len(slugs)} pages + landing + 404 -> {OUT}")
+
+main()
