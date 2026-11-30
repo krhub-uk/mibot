@@ -96,8 +96,83 @@ h1{font-size:2rem}
 .btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tip{border-left:5px solid var(--amber);padding:6px 14px;color:var(--muted)}
 ul.idx{padding-left:1.1em}
-footer{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-family:"Fredoka",sans-serif;font-weight:500}.tbl{overflow-x:auto}\nfooter{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}
 """
+
+
+DL = {
+  "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.pdf", "Veroboard build sheet V1.7 (PDF, 3 pages incl. 1:1 template)"),
+  "schematic": ("downloads/miBot_Wiring_Schematic_v2.3.pdf", "Wiring schematic v2.3 (PDF)"),
+}
+
+def dl_block(keys):
+    items = []
+    for k in keys:
+        path, label = DL[k]
+        if os.path.exists(os.path.join(OUT, path)):
+            items.append(f'<li><a href="../{path}" download>{html.escape(label)}</a></li>')
+        else:
+            items.append(f'<li>{html.escape(label)}: <em>coming soon</em></li>')
+    return "<h2>Downloads</h2><ul>" + "".join(items) + "</ul>"
+
+PLUGS = [
+  ("J1", "PCA9685 (servo board)", "3V3 · GND · 5V · SCL · SDA", "A"),
+  ("J2", "Lasers, front + rear (one each)", "SCL · SDA · 3V3 · GND · XSHUT", "B"),
+  ("J4", "LED bumper data", "OUT · BACK", "B"),
+  ("J5", "Sensors", "GND · 5V · PIR · BMP-L · BMP-R", "B"),
+  ("J6", "Sonar", "GND · TRIG · ECHO · 3V3", "A"),
+  ("J7", "Screen", "3V3 · DC · RES · BLK · SDA · SCL · GND", "A"),
+  ("J8", "Mics, left + right (one each)", "BCLK · WS · 3V3 · GND · SD", "A"),
+  ("J9", "Encoders, left + right (one each)", "ENC · 3V3 · GND", "A"),
+  ("J10", "Amp", "5V · GND · BCLK · WS · DIN", "A"),
+  ("J11", "LED spoiler data", "OUT · BACK", "B"),
+  ("J12", "LED bumper power", "GND · 5V", "A"),
+  ("J13", "LED spoiler power", "GND · 5V", "A"),
+  ("J14", "LED spare: the tinker port (end of the chain)", "OUT · BACK", "B"),
+  ("J15 → J15b", "Board A to board B link (crossed lead)", "A: 3V3 · GND · 5V · SCL · SDA → B: GND · 5V · 3V3 · SCL · SDA", "A → B"),
+  ("J16 → J16b", "Board A to board B data", "A: LED · TRIG · RES · BLK → B: TRIG · RES · BLK · LED", "A → B"),
+  ("Tinker power", "3-pin female header", "GND · 5V · 3V3", "B"),
+]
+
+def plug_table():
+    rows = "".join(f"<tr><td><strong>{html.escape(j)}</strong></td><td>{html.escape(w)}</td><td>{html.escape(o)}</td><td>{html.escape(b)}</td></tr>" for j,w,o,b in PLUGS)
+    return ('<h2>Plugs (JST-XH)</h2><div class="tbl"><table><thead><tr><th>Plug</th><th>What</th><th>Pin order</th><th>Board</th></tr></thead>'
+            f"<tbody>{rows}</tbody></table></div>")
+
+LED_CHAIN = ('<h2>The LED chain</h2><p>ESP32 pin 47 → 330 Ω → J16 → J4 bumper (8 LEDs) → J11 spoiler (8 + 2 rear truck lights) → J14 spare. '
+             '<strong>J14 is the end of the chain and the tinker port:</strong> plug add-ons in there, or bridge its two pins when nothing is plugged in.</p>')
+
+CONTENT = {
+  "pins": lambda: (
+    '<p>Two veroboards, each on its own shelf: <strong>board A</strong> carries the ESP32 and J1, J6–J10, J12, J13; '
+    '<strong>board B</strong> carries the MCP23017 and J2, J4, J5, J11, J14 and the tinker power header. '
+    'Board B gets all its power through J15 only.</p>'
+    + plug_table() + LED_CHAIN
+    + '<p class="tip">Wire colours: red = 5 V, orange = 3.3 V, black = ground.</p>'
+    + dl_block(["veroboard", "schematic"])),
+  "1b5": lambda: (
+    '<p>The shelf is where miBot\'s brain lives: two veroboards at the rear, each on its own shelf supported from the side panels. '
+    'No standoffs, at least 30 mm between the boards, and room for the J15/J16 leads to rise. '
+    'Keep the SD card slot (front, antenna end) clear, and no copper under the ESP32 antenna.</p>'
+    '<div class="soon"><strong>Shelf heights:</strong> not given yet. They\'re set once the boards are soldered and the bottom-tub modules and motors are in.</div>'
+    '<h2>Build order</h2><ol>'
+    '<li>Cut the tracks and knife cuts (use the 1:1 template), then check each cut with your meter.</li>'
+    '<li>Fit the 10k and the 330 Ω flat, before the ESP32 headers.</li>'
+    '<li>Solder the copper-side links.</li>'
+    '<li>Solder the top-side links: power and ground first.</li>'
+    '<li>Fit the female headers (ESP32, MCP, tinker power).</li>'
+    '<li>Fit each JST plug with its wide side where the drawing shades it.</li>'
+    '<li>Do the meter checks below.</li>'
+    '<li>Plug in the ESP32 and MCP, and power up on USB.</li></ol>'
+    '<h2>Before power-up (ESP32 and MCP not plugged in)</h2><ul>'
+    '<li>3V3 to GND: no beep · 5V to GND: no beep · 3V3 to 5V: no beep</li>'
+    '<li>Across each cut: no beep</li>'
+    '<li>Board A: ESP GND to J10 GND: beep · Board B: J15b GND to J2 GND: beep</li></ul>'
+    '<p class="tip">Short check: power to ground, no beep. In doubt? Stop and check.</p>'
+    '<h2>Template tip</h2><p>Print page 3 at 100% (check the 50 mm bar). Line the printed holes up with your board\'s holes, draw round your board, cut a 10 mm slit at each corner, and hold it with masking tape.</p>'
+    '<p>Plug list and pin orders: <a href="../pins/">Pin map cheat-sheet</a>.</p>'
+    + dl_block(["veroboard", "schematic"])),
+}
 
 def page(title, body, depth):
     root = "../" * depth
@@ -121,6 +196,12 @@ def page(title, body, depth):
 
 def holding(slug, title, section, blurb):
     t = html.escape(title)
+    if slug in CONTENT:
+        body = f"""<p class="eyebrow">{html.escape(section)}</p>
+<h1>{t}</h1>
+{CONTENT[slug]()}
+<p>Short link: <span class="link">mibot.krhub.uk/{slug}</span></p>"""
+        return page(title, body, 1)
     body = f"""<p class="eyebrow">{html.escape(section)}</p>
 <h1>{t}</h1>
 <p>{html.escape(blurb)}</p>
@@ -161,7 +242,7 @@ NOT_FOUND = """<!doctype html>
 def main():
     if os.path.exists(OUT):
         for name in os.listdir(OUT):
-            if name == ".git":
+            if name in (".git", "downloads"):
                 continue
             p = os.path.join(OUT, name)
             shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)

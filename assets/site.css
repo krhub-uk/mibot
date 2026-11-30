@@ -19,4 +19,5 @@ h1{font-size:2rem}
 .btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tip{border-left:5px solid var(--amber);padding:6px 14px;color:var(--muted)}
 ul.idx{padding-left:1.1em}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-family:"Fredoka",sans-serif;font-weight:500}.tbl{overflow-x:auto}
 footer{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}
