@@ -11,9 +11,124 @@
 <main>
 <p class="eyebrow">Part 2 · Build miBot</p>
 <h1>Modules 1: lights, motion, sonar</h1>
-<p>Sensors that trigger things.</p>
-<div class="soon"><strong>Coming soon.</strong> This page will hold everything for <em>Modules 1: lights, motion, sonar</em>: the tested code with a copy button, a download, and the full chapter. Your QR code is working, so keep the book handy and check back.</div>
-<p class="tip">In doubt? Stop and check.</p>
+<p>Before the spoiler is glued shut, check every LED in it works. This tester walks a white dot along the chain, flashes each colour, and shows each stick in its own colour so you can spot a bad LED or joint while it's still easy to fix.</p><p class="tip">Tested and passed on the test build, 2 Dec 2026.</p><h2>Wire it (bench)</h2><ul><li>ESP32 pin 47 → 330 Ω resistor → DIN of the spoiler <strong>front</strong> stick</li><li>5V → 5V · GND → GND</li><li>Front stick DOUT → rear stick DIN (the link inside the spoiler)</li></ul><p>Short check before you plug in: power to ground, no beep. Switch miBot off at the button before plugging the USB-C in. Never battery and USB together.</p><h2>Before you upload</h2><ul><li>Board: ESP32-S3 (DevKitC-1, N16R8), Arduino core 3.x.</li><li>Library: <strong>Adafruit NeoPixel</strong> by Adafruit, from the Arduino Library Manager.</li><li>Change only the SETTINGS at the top: 16 LEDs for the spoiler on its own, or 24 (and first number 1) for the whole chain.</li></ul><h2>Get the code</h2><p><a class="btn" href="../downloads/tb_ledstrip_v1.0.ino" download>Download tb_ledstrip_v1.0.ino</a> <button class="btn copy" type="button" data-target="code-tb_ledstrip_v1.0.ino">Copy code</button></p><pre class="code"><code id="code-tb_ledstrip_v1.0.ino">// =============================================================
+// tb_ledstrip_v1.0.ino | miBot LED strip tester: check a WS2812 chain before it&#x27;s glued shut
+// Board: ESP32-S3-DevKitC-1 N16R8, Arduino core 3.x
+// Library: Adafruit NeoPixel (Adafruit Industries)
+// Date: 2026-12-02 Result: PASS 2026-12-02, spoiler 16 LEDs on the reference build
+// Wiring (bench): ESP 47 -&gt; 330R -&gt; DIN of the spoiler FRONT stick | 5V -&gt; 5V | GND -&gt; GND
+//                 front stick DOUT -&gt; rear stick DIN (the link inside the spoiler)
+// Serial 115200: a auto | c count | r colours | s sticks | w wiggle | 1-16 one LED | +/- brighter | h help
+// Default is the spoiler on its own: 16 LEDs, shown with the miBot numbers 9-24.
+// =============================================================
+
+#include &lt;Adafruit_NeoPixel.h&gt;
+
+// ------------------- SETTINGS: change these -------------------
+#define PIN_LED 47
+const int NUM_LEDS = 16;       // spoiler only = 16 | whole chain (bumper + spoiler) = 24
+const int FIRST_NO = 9;        // miBot number of the first LED tested (spoiler = 9, whole chain = 1)
+const int STICK = 8;           // LEDs per stick
+int brightness = 40;           // 0-255; 40 matches miBot OS
+const int STEP_MS = 400;       // how long each LED stays lit in the count test
+// ------------- Don&#x27;t change anything below this line -----------
+
+Adafruit_NeoPixel strip(NUM_LEDS, PIN_LED, NEO_GRB + NEO_KHZ800);
+
+char mode = &#x27;a&#x27;;               // a auto, w wiggle, n single LED
+int single = -1;
+
+const char* stickName(int i) {
+  int no = FIRST_NO + i;
+  if (no &lt;= 8) return &quot;bumper&quot;;
+  if (no &lt;= 16) return &quot;spoiler front&quot;;
+  return &quot;spoiler rear&quot;;
+}
+
+void show(uint32_t col) { strip.fill(col); strip.show(); }
+
+void countTest() {
+  Serial.println(&quot;\nCOUNT: white dot walks the chain. Where it stops, the fault is just before that LED.&quot;);
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    strip.clear();
+    strip.setPixelColor(i, strip.Color(255, 255, 255));
+    strip.show();
+    Serial.printf(&quot;  LED %2d  (%s %d)\n&quot;, FIRST_NO + i, stickName(i), i % STICK + 1);
+    delay(STEP_MS);
+    if (Serial.available()) return;
+  }
+  Serial.printf(&quot;PASS? if all %d lit in order, data runs end to end\n&quot;, NUM_LEDS);
+}
+
+void colourTest() {
+  Serial.println(&quot;\nCOLOURS: every LED should match. A dead colour on one LED = bad LED or joint.&quot;);
+  const char* names[] = {&quot;RED&quot;, &quot;GREEN&quot;, &quot;BLUE&quot;, &quot;WHITE&quot;};
+  uint32_t cols[] = {strip.Color(255, 0, 0), strip.Color(0, 255, 0), strip.Color(0, 0, 255), strip.Color(255, 255, 255)};
+  for (int k = 0; k &lt; 4; k++) {
+    Serial.printf(&quot;  all %s\n&quot;, names[k]);
+    show(cols[k]);
+    delay(1500);
+    if (Serial.available()) return;
+  }
+  Serial.println(&quot;  red and green swapped everywhere? change NEO_GRB to NEO_RGB&quot;);
+}
+
+void stickTest() {
+  Serial.println(&quot;\nSTICKS: each stick its own colour, so you can see which is which.&quot;);
+  for (int i = 0; i &lt; NUM_LEDS; i++) {
+    int no = FIRST_NO + i;
+    uint32_t c = no &lt;= 8 ? strip.Color(255, 120, 0) : no &lt;= 16 ? strip.Color(0, 255, 0) : strip.Color(0, 0, 255);
+    strip.setPixelColor(i, c);
+  }
+  strip.show();
+  Serial.println(&quot;  bumper = orange | spoiler front = green | spoiler rear = blue&quot;);
+  delay(3000);
+}
+
+void help() {
+  Serial.println(&quot;\nCommands: a auto loop | c count | r colours | s sticks | w wiggle (steady white,&quot;);
+  Serial.println(&quot;flex the wires and watch for flicker) | 1-16 light one LED | + / - brightness | h help&quot;);
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  Serial.println(&quot;\n=== tb_ledstrip_v1.0 : miBot LED strip tester ===&quot;);
+  strip.begin();
+  strip.setBrightness(brightness);
+  strip.clear();
+  strip.show();
+  Serial.printf(&quot;PASS: strip started on GPIO %d, %d LEDs (miBot %d-%d), brightness %d\n&quot;,
+                PIN_LED, NUM_LEDS, FIRST_NO, FIRST_NO + NUM_LEDS - 1, brightness);
+  help();
+}
+
+void loop() {
+  if (Serial.available()) {
+    String in = Serial.readStringUntil(&#x27;\n&#x27;);
+    in.trim();
+    int n = in.toInt();
+    if (n &gt;= 1 &amp;&amp; n &lt;= NUM_LEDS) {
+      mode = &#x27;n&#x27;; single = n - 1;
+      strip.clear(); strip.setPixelColor(single, strip.Color(255, 255, 255)); strip.show();
+      Serial.printf(&quot;LED %d only (%s %d)\n&quot;, FIRST_NO + single, stickName(single), single % STICK + 1);
+    } else if (in == &quot;c&quot;) { countTest(); }
+    else if (in == &quot;r&quot;) { colourTest(); }
+    else if (in == &quot;s&quot;) { stickTest(); }
+    else if (in == &quot;w&quot;) { mode = &#x27;w&#x27;; show(strip.Color(255, 255, 255)); Serial.println(&quot;WIGGLE: steady white. Flex each joint; any flicker or blackout = bad joint there.&quot;); }
+    else if (in == &quot;a&quot;) { mode = &#x27;a&#x27;; Serial.println(&quot;auto loop&quot;); }
+    else if (in == &quot;+&quot;) { brightness = min(255, brightness + 20); strip.setBrightness(brightness); strip.show(); Serial.printf(&quot;brightness %d\n&quot;, brightness); }
+    else if (in == &quot;-&quot;) { brightness = max(5, brightness - 20); strip.setBrightness(brightness); strip.show(); Serial.printf(&quot;brightness %d\n&quot;, brightness); }
+    else if (in == &quot;h&quot;) { help(); }
+  }
+
+  if (mode == &#x27;a&#x27;) {
+    countTest();
+    if (!Serial.available()) colourTest();
+    if (!Serial.available()) stickTest();
+  }
+}
+</code></pre><script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.target).textContent;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script><h2>It works when…</h2><p>Open Serial Monitor at 115200. Every LED lights in order, every colour matches, and the sticks show green (spoiler front) and blue (spoiler rear). It's doing a thing!</p><h2>If it doesn't</h2><ul><li>The dot stops: the fault is just before that LED.</li><li>Red and green swapped everywhere: change NEO_GRB to NEO_RGB.</li><li>Type <strong>w</strong> for steady white, then flex each joint: a flicker means a bad joint there.</li></ul><p class="tip">Still stuck? Start fresh.</p><p>Thanks to Adafruit for the NeoPixel library.</p>
 <p>Short link: <span class="link">mibot.krhub.uk/1a5</span></p>
 </main>
 <footer>miBot · Wire it · Code it · Build it. Code is MIT licensed; guides are CC BY 4.0. <a href="../thanks/">Thank yous</a> · <a href="../help/">Getting help</a></footer>

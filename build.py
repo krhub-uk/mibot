@@ -60,7 +60,7 @@ PAGES = [
     ("check", "All systems check", "Part 3 · Teach it tricks", "Every module tested in turn, with a tick each."),
     ("house", "Around the house", "Part 3 · Teach it tricks", "Reacts to other devices."),
     # part 4
-    ("s2", "Stage 2: Portable", "Part 4 · What comes next", "Battery, tap-on button, a simple dock."),
+    ("s2", "Battery and dock", "Part 4 · What comes next", "The battery, the tap-on button and a simple dock."),
     ("s3", "Stage 3: The Garage", "Part 4 · What comes next", "Speakers and a test bench."),
     ("s5", "Stage 5: Buddy to buddy", "Part 4 · What comes next", "Greetings and walkie-talkie."),
     ("more", "More ideas", "Part 4 · What comes next", "Where to go after the book."),
@@ -96,13 +96,13 @@ h1{font-size:2rem}
 .btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tip{border-left:5px solid var(--amber);padding:6px 14px;color:var(--muted)}
 ul.idx{padding-left:1.1em}
-table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-family:"Fredoka",sans-serif;font-weight:500}.tbl{overflow-x:auto}\nfooter{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-family:"Fredoka",sans-serif;font-weight:500}.tbl{overflow-x:auto}\npre.code{background:#0f1712;color:#d9f2e2;border-radius:12px;padding:14px;overflow:auto;font-size:.8rem;line-height:1.45;max-height:60vh}button.btn{border:0;cursor:pointer;margin-left:6px}\nfooter{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}
 """
 
 
 DL = {
-  "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.pdf", "Veroboard build sheet V1.7 (PDF, 3 pages incl. 1:1 template)"),
-  "schematic": ("downloads/miBot_Wiring_Schematic_v2.3.pdf", "Wiring schematic v2.3 (PDF)"),
+  "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.1.pdf", "Veroboard build sheet V1.7.1 (PDF, 3 pages incl. 1:1 template)"),
+  "wiring": ("downloads/miBot_Wiring_Pages_v1.1.pdf", "Wiring pages v1.1 (PDF, 7 pages: power, I2C, LED chain, motors, sensors, screen, sound)"),
 }
 
 def dl_block(keys):
@@ -116,6 +116,7 @@ def dl_block(keys):
     return "<h2>Downloads</h2><ul>" + "".join(items) + "</ul>"
 
 PLUGS = [
+  ("J3", "Power in, from the battery board (22 AWG)", "5V · GND", "A"),
   ("J1", "PCA9685 (servo board)", "3V3 · GND · 5V · SCL · SDA", "A"),
   ("J2", "Lasers, front + rear (one each)", "SCL · SDA · 3V3 · GND · XSHUT", "B"),
   ("J4", "LED bumper data", "OUT · BACK", "B"),
@@ -139,17 +140,17 @@ def plug_table():
     return ('<h2>Plugs (JST-XH)</h2><div class="tbl"><table><thead><tr><th>Plug</th><th>What</th><th>Pin order</th><th>Board</th></tr></thead>'
             f"<tbody>{rows}</tbody></table></div>")
 
-LED_CHAIN = ('<h2>The LED chain</h2><p>ESP32 pin 47 → 330 Ω → J16 → J4 bumper (8 LEDs) → J11 spoiler (8 + 2 rear truck lights) → J14 spare. '
+LED_CHAIN = ('<h2>The LED chain</h2><p>ESP32 pin 47 → 330 Ω → J16 → J4 bumper (LEDs 1–8) → J11 spoiler front (9–16) → spoiler rear (17–24) → J14. 24 LEDs in all. '
              '<strong>J14 is the end of the chain and the tinker port:</strong> plug add-ons in there, or bridge its two pins when nothing is plugged in.</p>')
 
 CONTENT = {
   "pins": lambda: (
-    '<p>Two veroboards, each on its own shelf: <strong>board A</strong> carries the ESP32 and J1, J6–J10, J12, J13; '
+    '<p>Two veroboards, each on its own shelf: <strong>board A</strong> carries the ESP32 and J1, J3, J6–J10, J12, J13; '
     '<strong>board B</strong> carries the MCP23017 and J2, J4, J5, J11, J14 and the tinker power header. '
-    'Board B gets all its power through J15 only.</p>'
+    'Power comes in from the battery board through J3; board B gets all its power through J15 only.</p>'
     + plug_table() + LED_CHAIN
     + '<p class="tip">Wire colours: red = 5 V, orange = 3.3 V, black = ground.</p>'
-    + dl_block(["veroboard", "schematic"])),
+    + dl_block(["veroboard", "wiring"])),
   "1b5": lambda: (
     '<p>The shelf is where miBot\'s brain lives: two veroboards at the rear, each on its own shelf supported from the side panels. '
     'No standoffs, at least 30 mm between the boards, and room for the J15/J16 leads to rise. '
@@ -165,14 +166,54 @@ CONTENT = {
     '<li>Do the meter checks below.</li>'
     '<li>Plug in the ESP32 and MCP, and power up on USB.</li></ol>'
     '<h2>Before power-up (ESP32 and MCP not plugged in)</h2><ul>'
-    '<li>3V3 to GND: no beep · 5V to GND: no beep · 3V3 to 5V: no beep</li>'
+    '<li>3V3 to GND: no beep · 5V to GND: no beep · 3V3 to 5V: no beep · J3 5V to GND: no beep</li>'
     '<li>Across each cut: no beep</li>'
     '<li>Board A: ESP GND to J10 GND: beep · Board B: J15b GND to J2 GND: beep</li></ul>'
     '<p class="tip">Short check: power to ground, no beep. In doubt? Stop and check.</p>'
     '<h2>Template tip</h2><p>Print page 3 at 100% (check the 50 mm bar). Line the printed holes up with your board\'s holes, draw round your board, cut a 10 mm slit at each corner, and hold it with masking tape.</p>'
     '<p>Plug list and pin orders: <a href="../pins/">Pin map cheat-sheet</a>.</p>'
-    + dl_block(["veroboard", "schematic"])),
+    + dl_block(["veroboard", "wiring"])),
 }
+
+INO = "downloads/tb_ledstrip_v1.0.ino"
+
+def code_block(path, name):
+    full = os.path.join(OUT, path)
+    if not os.path.exists(full):
+        return '<div class="soon"><strong>Code coming soon.</strong> It goes up once it has passed on the test build.</div>'
+    src = open(full, encoding="utf-8").read()
+    return (f'<h2>Get the code</h2><p><a class="btn" href="../{path}" download>Download {html.escape(name)}</a> '
+            f'<button class="btn copy" type="button" data-target="code-{html.escape(name)}">Copy code</button></p>'
+            f'<pre class="code"><code id="code-{html.escape(name)}">{html.escape(src)}</code></pre>'
+            '<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){'
+            'var t=document.getElementById(b.dataset.target).textContent;'
+            'navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>')
+
+CONTENT_EXTRA = {
+  "1a5": lambda: (
+    '<p>Before the spoiler is glued shut, check every LED in it works. This tester walks a white dot along the chain, '
+    'flashes each colour, and shows each stick in its own colour so you can spot a bad LED or joint while it\'s still easy to fix.</p>'
+    '<p class="tip">Tested and passed on the test build, 2 Dec 2026.</p>'
+    '<h2>Wire it (bench)</h2><ul>'
+    '<li>ESP32 pin 47 → 330 Ω resistor → DIN of the spoiler <strong>front</strong> stick</li>'
+    '<li>5V → 5V · GND → GND</li>'
+    '<li>Front stick DOUT → rear stick DIN (the link inside the spoiler)</li></ul>'
+    '<p>Short check before you plug in: power to ground, no beep. '
+    'Switch miBot off at the button before plugging the USB-C in. Never battery and USB together.</p>'
+    '<h2>Before you upload</h2><ul>'
+    '<li>Board: ESP32-S3 (DevKitC-1, N16R8), Arduino core 3.x.</li>'
+    '<li>Library: <strong>Adafruit NeoPixel</strong> by Adafruit, from the Arduino Library Manager.</li>'
+    '<li>Change only the SETTINGS at the top: 16 LEDs for the spoiler on its own, or 24 (and first number 1) for the whole chain.</li></ul>'
+    + code_block(INO, "tb_ledstrip_v1.0.ino")
+    + '<h2>It works when…</h2><p>Open Serial Monitor at 115200. Every LED lights in order, every colour matches, '
+    'and the sticks show green (spoiler front) and blue (spoiler rear). It\'s doing a thing!</p>'
+    '<h2>If it doesn\'t</h2><ul><li>The dot stops: the fault is just before that LED.</li>'
+    '<li>Red and green swapped everywhere: change NEO_GRB to NEO_RGB.</li>'
+    '<li>Type <strong>w</strong> for steady white, then flex each joint: a flicker means a bad joint there.</li></ul>'
+    '<p class="tip">Still stuck? Start fresh.</p>'
+    '<p>Thanks to Adafruit for the NeoPixel library.</p>'),
+}
+CONTENT.update(CONTENT_EXTRA)
 
 def page(title, body, depth):
     root = "../" * depth

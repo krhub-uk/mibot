@@ -20,4 +20,5 @@ h1{font-size:2rem}
 .tip{border-left:5px solid var(--amber);padding:6px 14px;color:var(--muted)}
 ul.idx{padding-left:1.1em}
 table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-family:"Fredoka",sans-serif;font-weight:500}.tbl{overflow-x:auto}
+pre.code{background:#0f1712;color:#d9f2e2;border-radius:12px;padding:14px;overflow:auto;font-size:.8rem;line-height:1.45;max-height:60vh}button.btn{border:0;cursor:pointer;margin-left:6px}
 footer{max-width:720px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.85rem}
