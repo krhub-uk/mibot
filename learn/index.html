@@ -11,9 +11,8 @@
 <main>
 <p class="eyebrow">Back pages</p>
 <h1>Want to know more?</h1>
-<p>The reading list: Arduino, Espressif, Adafruit, Random Nerd Tutorials.</p>
-<div class="soon"><strong>Coming soon.</strong> This page will hold everything for <em>Want to know more?</em>: the tested code with a copy button, a download, and the full chapter. Your QR code is working, so keep the book handy and check back.</div>
-<p class="tip">In doubt? Stop and check.</p>
+<p>Want to know more? These are the places we go to learn. Every "Want to know more?" box in the book links here.</p><ul><li><a href="https://docs.arduino.cc/" rel="noopener">Arduino documentation</a>: How Arduino code, libraries and the IDE work.</li><li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/" rel="noopener">Espressif ESP32 Arduino docs</a>: Everything about the ESP32-S3 brain in Arduino.</li><li><a href="https://learn.adafruit.com/" rel="noopener">Adafruit Learn</a>: Friendly guides to LEDs, screens, sensors and soldering.</li><li><a href="https://randomnerdtutorials.com/" rel="noopener">Random Nerd Tutorials</a>: Step-by-step ESP32 projects.</li></ul>
+<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.target).textContent;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>
 <p>Short link: <span class="link">mibot.krhub.uk/learn</span></p>
 </main>
 <footer>miBot · Wire it · Code it · Build it. Code is MIT licensed; guides are CC BY 4.0. <a href="../thanks/">Thank yous</a> · <a href="../help/">Getting help</a></footer>

@@ -11,9 +11,8 @@
 <main>
 <p class="eyebrow">Part 4 · What comes next</p>
 <h1>More ideas</h1>
-<p>Where to go after the book.</p>
-<div class="soon"><strong>Coming soon.</strong> This page will hold everything for <em>More ideas</em>: the tested code with a copy button, a download, and the full chapter. Your QR code is working, so keep the book handy and check back.</div>
-<p class="tip">In doubt? Stop and check.</p>
+<p>Ideas for after the book. The first one is a level-up you can prepare now.</p><h2>Level-up: docking prep</h2><p>miBot V1 has no dock: you charge through the USB-C. If you want to add a pogo-pin dock later, prepare for it while miBot is open:</p><ul><li>Run a spare 22 AWG (0.64 mm) red and black pair from the battery board area, and coil it in reserve.</li><li>A dock's + goes through a 1N5819 diode (stripe towards the board) into the battery board's 5V in.</li><li><strong>Never</strong> feed a dock into the battery board's USB-A output pads.</li><li><strong>Never</strong> feed the battery + directly from a dock or charger.</li></ul><p class="tip">Adult only for anything that touches the battery. In doubt? Stop and check.</p><p>Wiring for this is on the Battery page of the <a href="../pins/">wiring pages</a>.</p>
+<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.target).textContent;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>
 <p>Short link: <span class="link">mibot.krhub.uk/more</span></p>
 </main>
 <footer>miBot · Wire it · Code it · Build it. Code is MIT licensed; guides are CC BY 4.0. <a href="../thanks/">Thank yous</a> · <a href="../help/">Getting help</a></footer>

@@ -40,7 +40,7 @@ PAGES = [
     ("1b6", "The wiring harness", "Part 2 · Build miBot", "One plug from lid to tub."),
     ("1b7", "Your build log", "Part 2 · Build miBot", "Photos of where everything goes."),
     ("1f1", "Finish line: it all fits", "Part 2 · Build miBot", "The All systems check, then: It's doing a thing!"),
-    ("print", "3D-print body", "Part 2 · Build miBot", "STL and .scad files for the printed body (not tested by us)."),
+    ("print", "3D-print body", "Part 2 · Build miBot", "The 3D-print body is available on request only. The tested build is the greyboard body."),
     # part 3
     ("tricks", "How changing code works", "Part 3 · Teach it tricks", "Change, upload, test, fix. Save the last good copy."),
     ("name", "Give me a name", "Part 3 · Teach it tricks", "Your own wake word."),
@@ -102,6 +102,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1
 
 DL = {
   "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.6.pdf", "Veroboard build sheet V1.7.6 (PDF, 5 pages incl. 1:1 template and cable labels)"),
+  "patterns": ("downloads/miBot_Body_v2.7.5_patterns.pdf", "Body patterns v2.7.5 (PDF, 3 sheets: print at 100%)"),
   "wiring": ("downloads/miBot_Wiring_Pages_v2.5.pdf", "Wiring pages v2.5 (PDF, 10 pages: power, battery, I2C, LED chain, motors, PCA close-up, sensors, screen, sound, tinkering)"),
 }
 
@@ -222,7 +223,8 @@ COPY_JS = ('<script>document.querySelectorAll("button.copy").forEach(function(b)
 
 INROBOT = ('<li>Board: Freenove ESP32-S3 CAM (N16R8), Arduino core 3.x.</li>'
            '<li>Plug into the <strong>COM</strong> (UART) USB-C port, with Tools → USB CDC On Boot: <strong>Disabled</strong>.</li>'
-           '<li>Switch miBot off at the button before plugging the USB-C in. Never battery and USB together.</li>')
+           '<li>Switch miBot off at the button before plugging the USB-C in. Never battery and USB together.</li>'
+           '<li>Testing with USB plugged in? Feed bench 5V into J3 too.</li>')
 
 def sketch(title, file, intro, setup, works, passed="19 Dec 2026"):
     return (f'<h2>{html.escape(title)}</h2><p>{intro}</p>'
@@ -267,6 +269,56 @@ CONTENT_MORE["1a5"] = lambda: (_ledstrip()
       INROBOT + "<li>Libraries: none to install.</li>",
       "One distance line every half second. Hold a book 20–30 cm in front. Silent? Check the copper-side jumper from J6 ECHO to pin 45.", "18 Dec 2026"))
 CONTENT.update(CONTENT_MORE)
+
+LEARN = [
+  ("Arduino documentation", "https://docs.arduino.cc/", "How Arduino code, libraries and the IDE work."),
+  ("Espressif ESP32 Arduino docs", "https://docs.espressif.com/projects/arduino-esp32/en/latest/", "Everything about the ESP32-S3 brain in Arduino."),
+  ("Adafruit Learn", "https://learn.adafruit.com/", "Friendly guides to LEDs, screens, sensors and soldering."),
+  ("Random Nerd Tutorials", "https://randomnerdtutorials.com/", "Step-by-step ESP32 projects."),
+]
+CONTENT_LAST = {
+  "patterns": lambda: ('<p>The cut sheets for the greyboard body, version 2.7.5 (the tested build). Print at 100% / actual size and check the scale bar before you cut.</p>'
+      '<ul><li>The tubs split all round at 35 mm.</li><li>One 25 × 7 mm slot for the ESP32 USB-C, centred on the split.</li>'
+      '<li>One 4 × 10 mm slot in the top tail for the battery board\'s charge port.</li><li>Cut every hole before you paint.</li></ul>'
+      + dl_block(["patterns"])),
+  "1b3": lambda: ('<p>Every hole goes in before paint. On the v2.7.5 body that includes:</p>'
+      '<ul><li>The ESP32 USB-C slot: 25 × 7 mm, centred on the tub split.</li>'
+      '<li>The charge slot: 4 × 10 mm in the top tail, for the battery board (glued flat behind it).</li>'
+      '<li>The bumper switch holes at the nose, with a small wire hole beside each.</li></ul>'
+      '<p>Then fit the springy bumper and the quiet ears.</p>'
+      '<p class="tip">In doubt? Stop and check. Measure twice, cut once.</p>'
+      '<p>Cut lines are on the <a href="../patterns/">pattern sheets</a>.</p>'),
+  "name": lambda: ('<p>miBot wakes up when you say <strong>"Hi ESP"</strong>. Then try one of these:</p>'
+      '<ul><li><strong>dance</strong></li><li><strong>go to sleep</strong></li><li><strong>look around</strong></li>'
+      '<li><strong>guard mode</strong></li><li><strong>wake up</strong></li></ul>'
+      '<p>Choosing your own wake word comes later, once that code has been tested.</p>'
+      '<div class="soon"><strong>Coming soon:</strong> the miBot OS download, once it has passed on the test build.</div>'),
+  "1a9": lambda: ('<p>Once miBot is on your Wi-Fi it has its own control page. On a phone or computer on the same Wi-Fi, go to '
+      '<span class="link">mibot.local</span>.</p>'
+      '<h2>Guard mode</h2><p>Say "Hi ESP… guard mode" and miBot keeps watch and lets you know if something moves. Say "wake up" to stop.</p>'
+      '<h2>Keep your secrets secret</h2><ul>'
+      '<li>Your Wi-Fi name and password go in a file called <strong>secrets.h</strong> on your own computer. Never share it, post it or upload it anywhere.</li>'
+      '<li>Don\'t post Guard photos, or anything that shows where you live.</li>'
+      '<li>Using an AI app? Use your adult\'s AI app together.</li></ul>'
+      '<div class="soon"><strong>Coming soon:</strong> the miBot OS download, once it has passed on the test build.</div>'),
+  "more": lambda: ('<p>Ideas for after the book. The first one is a level-up you can prepare now.</p>'
+      '<h2>Level-up: docking prep</h2><p>miBot V1 has no dock: you charge through the USB-C. If you want to add a pogo-pin dock later, prepare for it while miBot is open:</p>'
+      '<ul><li>Run a spare 22 AWG (0.64 mm) red and black pair from the battery board area, and coil it in reserve.</li>'
+      '<li>A dock\'s + goes through a 1N5819 diode (stripe towards the board) into the battery board\'s 5V in.</li>'
+      '<li><strong>Never</strong> feed a dock into the battery board\'s USB-A output pads.</li>'
+      '<li><strong>Never</strong> feed the battery + directly from a dock or charger.</li></ul>'
+      '<p class="tip">Adult only for anything that touches the battery. In doubt? Stop and check.</p>'
+      '<p>Wiring for this is on the Battery page of the <a href="../pins/">wiring pages</a>.</p>'),
+  "learn": lambda: ('<p>Want to know more? These are the places we go to learn. Every "Want to know more?" box in the book links here.</p><ul>'
+      + "".join(f'<li><a href="{u}" rel="noopener">{html.escape(t)}</a>: {html.escape(d)}</li>' for t,u,d in LEARN)
+      + '</ul>'),
+}
+CONTENT.update(CONTENT_LAST)
+
+GO_PAGE = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{target}"><title>Want to know more? · miBot</title></head>
+<body><p>Taking you to <a href="{target}">{target}</a>…</p></body></html>
+"""
 
 def page(title, body, depth):
     root = "../" * depth
@@ -349,12 +401,15 @@ def main():
     w("404.html", NOT_FOUND)
     w("CNAME", "mibot.krhub.uk\n")
     w(".nojekyll", "")
-    w("go/README.md", "Redirect pages for 'Want to know more?' links: go/<chapter-link>-<n>/index.html. Targets arrive from 6 by 9 Dec.\n")
+    w("go/README.md", "Redirects for 'Want to know more?' boxes: go/<chapter-link>-1/ -> /learn/ by default. Set a specific target per link in GO_TARGETS when 6 sends one.\n")
     slugs = [p[0] for p in PAGES]
     assert len(slugs) == len(set(slugs)), "duplicate slug"
     for s, t, sec, b in PAGES:
         os.makedirs(os.path.join(OUT, s), exist_ok=True)
         w(f"{s}/index.html", holding(s, t, sec, b))
+    for sl in slugs:
+        os.makedirs(os.path.join(OUT, "go", f"{sl}-1"), exist_ok=True)
+        w(f"go/{sl}-1/index.html", GO_PAGE.format(target="/learn/"))
     w("links.txt", "\n".join(["/"] + [f"/{s}" for s in slugs]) + "\n")
     w("README.md", """# mibot.krhub.uk
 
