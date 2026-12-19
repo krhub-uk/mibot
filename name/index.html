@@ -11,9 +11,8 @@
 <main>
 <p class="eyebrow">Part 3 · Teach it tricks</p>
 <h1>Give me a name</h1>
-<p>Your own wake word.</p>
-<div class="soon"><strong>Coming soon.</strong> This page will hold everything for <em>Give me a name</em>: the tested code with a copy button, a download, and the full chapter. Your QR code is working, so keep the book handy and check back.</div>
-<p class="tip">In doubt? Stop and check.</p>
+<p>For now miBot wakes up to <strong>"Hi ESP"</strong>. Choosing your own wake word comes later, once the code for it is tested.</p><div class="soon"><strong>Coming soon:</strong> how to set your own name.</div>
+<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.target).textContent;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>
 <p>Short link: <span class="link">mibot.krhub.uk/name</span></p>
 </main>
 <footer>miBot · Wire it · Code it · Build it. Code is MIT licensed; guides are CC BY 4.0. <a href="../thanks/">Thank yous</a> · <a href="../help/">Getting help</a></footer>

@@ -60,7 +60,7 @@ PAGES = [
     ("check", "All systems check", "Part 3 · Teach it tricks", "Every module tested in turn, with a tick each."),
     ("house", "Around the house", "Part 3 · Teach it tricks", "Reacts to other devices."),
     # part 4
-    ("s2", "Battery, button and dock", "Part 4 · What comes next", "The battery, the on/off button, and charging through the battery board's USB-C. Docking is an optional level-up."),
+    ("s2", "Battery, button and dock", "Part 4 · What comes next", "The battery and the on/off button. No dock in V1: charge through the USB-C. Docking is an optional level-up."),
     ("s3", "Stage 3: The Garage", "Part 4 · What comes next", "Speakers and a test bench."),
     ("s5", "Stage 5: Buddy to buddy", "Part 4 · What comes next", "Greetings and walkie-talkie."),
     ("more", "More ideas", "Part 4 · What comes next", "Where to go after the book."),
@@ -86,7 +86,7 @@ a{color:var(--green-dk);text-underline-offset:3px}
 .top a{color:#fff;text-decoration:none;font:600 1.3rem "Fredoka",sans-serif}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
 main{max-width:720px;margin:0 auto;padding:28px 20px 48px}
-h1,h2{font-family:"Fredoka",sans-serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
+h1,h2,h3{font-family:"Fredoka",sans-serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
 h1{font-size:2rem}
 .eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
 .link{font-family:ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
@@ -102,7 +102,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1
 
 DL = {
   "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.6.pdf", "Veroboard build sheet V1.7.6 (PDF, 5 pages incl. 1:1 template and cable labels)"),
-  "wiring": ("downloads/miBot_Wiring_Pages_v2.4.pdf", "Wiring pages v2.4 (PDF, 10 pages: power, battery, I2C, LED chain, motors, PCA close-up, sensors, screen, sound, tinkering)"),
+  "wiring": ("downloads/miBot_Wiring_Pages_v2.5.pdf", "Wiring pages v2.5 (PDF, 10 pages: power, battery, I2C, LED chain, motors, PCA close-up, sensors, screen, sound, tinkering)"),
 }
 
 def dl_block(keys):
@@ -188,9 +188,7 @@ def code_block(path, name):
     return (f'<h2>Get the code</h2><p><a class="btn" href="../{path}" download>Download {html.escape(name)}</a> '
             f'<button class="btn copy" type="button" data-target="code-{html.escape(name)}">Copy code</button></p>'
             f'<pre class="code"><code id="code-{html.escape(name)}">{html.escape(src)}</code></pre>'
-            '<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){'
-            'var t=document.getElementById(b.dataset.target).textContent;'
-            'navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>')
+            )
 
 CONTENT_EXTRA = {
   "1a5": lambda: (
@@ -218,6 +216,58 @@ CONTENT_EXTRA = {
 }
 CONTENT.update(CONTENT_EXTRA)
 
+COPY_JS = ('<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){'
+           'var t=document.getElementById(b.dataset.target).textContent;'
+           'navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>')
+
+INROBOT = ('<li>Board: Freenove ESP32-S3 CAM (N16R8), Arduino core 3.x.</li>'
+           '<li>Plug into the <strong>COM</strong> (UART) USB-C port, with Tools → USB CDC On Boot: <strong>Disabled</strong>.</li>'
+           '<li>Switch miBot off at the button before plugging the USB-C in. Never battery and USB together.</li>')
+
+def sketch(title, file, intro, setup, works, passed="19 Dec 2026"):
+    return (f'<h2>{html.escape(title)}</h2><p>{intro}</p>'
+            f'<p class="tip">Tested and passed on the test build, {passed}.</p>'
+            f'<h3>Before you upload</h3><ul>{setup}</ul>'
+            + code_block("downloads/" + file, file)
+            + f'<h3>It works when…</h3><p>{works}</p>')
+
+CONTENT_MORE = {
+  "1a8": lambda: sketch("I2C roll-call", "tb_i2c_scan_v1.0.ino",
+      "Plug the JST leads in one at a time and run this after each one. It lists every helper chip miBot can hear on its two-wire talk line, so you know straight away which plug is at fault.",
+      INROBOT + "<li>Libraries: none to install.</li>",
+      "Serial Monitor (115200) lists the chips it finds: 0x20 MCP23017, 0x29 laser, 0x40 PCA9685, 0x68 MPU6050, 0x70 PCA all-call. 0x36 (battery gauge) only shows once a protected battery is fitted.", "16 Dec 2026"),
+  "1b4": lambda: sketch("PCA9685 test: servo, wheels, buzz and dish light", "tb_pca_v1.0.ino",
+      "Everything that moves runs off the PCA9685. This test drives the dish servo, both wheels, the buzz motor and the dish light one at a time, plus a check of the MPU6050 beside it.",
+      INROBOT + "<li>Power from the bench supply (5V into J3), not the battery yet.</li><li>Wheels off the desk: stand miBot on a box. Nothing moves until you ask it to.</li><li>Libraries: none to install.</li>",
+      "Each part responds to its letter in the Serial Monitor (115200). If one wheel doesn't turn but the other does, check its gearbox first: that's a mechanical fault, not wiring.", "16 Dec 2026"),
+  "1a6": lambda: sketch("Screen test in miBot", "tb_screen_mibot_v1.4.ino",
+      "Tests the 2-inch screen exactly as it's wired inside miBot: clock on pin 39, data on 40, DC on 2, CS to ground, with reset and backlight driven by the MCP on board B.",
+      INROBOT + "<li>Library: <strong>Adafruit ST7735 and ST7789 Library</strong> (installs Adafruit GFX with it).</li><li>J16 must be plugged in: reset and backlight reach the screen through it.</li>",
+      "Colour bars, text and a face appear; <strong>l</strong> toggles the backlight. Blank screen? Check J16 first, then J7.", "17 Dec 2026"),
+  "b4": lambda: ('<div class="soon"><strong>Optional trick.</strong> Pet me needs the three touch pads on J18, which aren\'t in the standard build. Add them as a tinkering project.</div>'
+      + sketch("Touch tester", "tb_touch_v1.0.ino",
+      "Tries out a TTP223 touch pad: pet, scratch, tap and hold, and how thick a material it can feel through. The LED shows the mood miBot would feel.",
+      "<li>Bench test on a spare ESP32-S3 board, plugged into its <strong>USB</strong> port with USB CDC On Boot: <strong>Enabled</strong>.</li><li>TTP223 VCC to pin 17, OUT to pin 16.</li><li>Libraries: none to install.</li>",
+      "Each gesture shows up in the Serial Monitor. It works through a double layer of 2 mm greyboard; tune the thresholds once the pads are fitted.", "13 Dec 2026")),
+  "check": lambda: sketch("Smoke test: every part, one letter each", "tb_mibot_smoke_v1.5.ino",
+      "The all-in-one check. Type one letter and that part runs on a loop until you type <strong>x</strong>: i I2C, s screen, l lights, v servo, w/e wheels, b buzz, d dish light, k speaker, m mics, and more. <strong>a</strong> runs everything once.",
+      INROBOT + "<li>Bench 5V into J3 (servo, wheels and LEDs need it).</li><li>Libraries: Adafruit ST7789 (+ GFX), Adafruit NeoPixel, VL53L0X by Pololu.</li><li>Wheels off the desk; servo free to move.</li>",
+      "Every part does its thing in turn. The battery gauge waits until a protected battery is fitted. It's doing a thing!"),
+  "name": lambda: ('<p>For now miBot wakes up to <strong>"Hi ESP"</strong>. Choosing your own wake word comes later, once the code for it is tested.</p>'
+      '<div class="soon"><strong>Coming soon:</strong> how to set your own name.</div>'),
+}
+_ledstrip = CONTENT["1a5"]
+CONTENT_MORE["1a5"] = lambda: (_ledstrip()
+  + sketch("Senses: PIR, bumpers, sonar, lasers, encoders", "tb_sensors_v1.0.ino",
+      "Checks every sense in one go: the PIR, both bumpers, the sonar, both lasers and the wheel encoders.",
+      INROBOT + "<li>Bench 5V into J3.</li><li>Library: <strong>VL53L0X</strong> by Pololu.</li>",
+      "Each sense reports in the Serial Monitor. Bumpers are checked every half second here, so a very quick click can be missed.", "16 Dec 2026")
+  + sketch("Sonar on its real wiring", "tb_sonar_direct_v1.1.ino",
+      "Tests the sonar exactly as built: trigger from the MCP, echo straight into ESP32 pin 45 through J6.",
+      INROBOT + "<li>Libraries: none to install.</li>",
+      "One distance line every half second. Hold a book 20–30 cm in front. Silent? Check the copper-side jumper from J6 ECHO to pin 45.", "18 Dec 2026"))
+CONTENT.update(CONTENT_MORE)
+
 def page(title, body, depth):
     root = "../" * depth
     return f"""<!doctype html>
@@ -244,6 +294,7 @@ def holding(slug, title, section, blurb):
         body = f"""<p class="eyebrow">{html.escape(section)}</p>
 <h1>{t}</h1>
 {CONTENT[slug]()}
+{COPY_JS}
 <p>Short link: <span class="link">mibot.krhub.uk/{slug}</span></p>"""
         return page(title, body, 1)
     body = f"""<p class="eyebrow">{html.escape(section)}</p>

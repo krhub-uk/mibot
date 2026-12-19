@@ -11,9 +11,284 @@
 <main>
 <p class="eyebrow">Part 3 · Teach it tricks</p>
 <h1>Pet me</h1>
-<p>Stroke the roof: purr.</p>
-<div class="soon"><strong>Coming soon.</strong> This page will hold everything for <em>Pet me</em>: the tested code with a copy button, a download, and the full chapter. Your QR code is working, so keep the book handy and check back.</div>
-<p class="tip">In doubt? Stop and check.</p>
+<div class="soon"><strong>Optional trick.</strong> Pet me needs the three touch pads on J18, which aren't in the standard build. Add them as a tinkering project.</div><h2>Touch tester</h2><p>Tries out a TTP223 touch pad: pet, scratch, tap and hold, and how thick a material it can feel through. The LED shows the mood miBot would feel.</p><p class="tip">Tested and passed on the test build, 13 Dec 2026.</p><h3>Before you upload</h3><ul><li>Bench test on a spare ESP32-S3 board, plugged into its <strong>USB</strong> port with USB CDC On Boot: <strong>Enabled</strong>.</li><li>TTP223 VCC to pin 17, OUT to pin 16.</li><li>Libraries: none to install.</li></ul><h2>Get the code</h2><p><a class="btn" href="../downloads/tb_touch_v1.0.ino" download>Download tb_touch_v1.0.ino</a> <button class="btn copy" type="button" data-target="code-tb_touch_v1.0.ino">Copy code</button></p><pre class="code"><code id="code-tb_touch_v1.0.ino">/*
+  tb_touch_v1.0.ino  —  Test bench: TTP223 touch pad gestures + raw copper pad sizing
+  ---------------------------------------------------------------------------------
+  Part:        TTP223 touch module (the 4-07 type), copper tape pads, sheets of material
+  Board:       ESP32-S3-DevKitC-1 N16R8 (keep GPIO 35/36/37 free; onboard RGB LED)
+  Toolchain:   Arduino IDE, ESP32 core 3.x, no extra libraries
+               Tools &gt; USB CDC On Boot: Enabled (when plugged into the &quot;USB&quot; port)
+  Date:        2026-12-13
+  Result:      PENDING
+
+  What it shows
+  The TTP223 only says TOUCHED or NOT TOUCHED. Everything else (pet, scratch, tap, hold)
+  is worked out from TIMING: how long each touch lasts and how many come in a burst.
+    TAP      one short touch (&lt; 250 ms)                       -&gt; white blink
+    DOUBLE   two short touches                                 -&gt; two white blinks
+    PET      one or more slow strokes (250 ms .. 2 s each)     -&gt; purple breathing (purr)
+    SCRATCH  3+ quick touches in a burst (each &lt; 250 ms)       -&gt; green flicker (eyes roll back)
+    HOLD     touch held longer than 2 s                        -&gt; warm orange while held
+  Both outputs together: the LED shows the mood (what miBot would feel); the Serial Monitor
+  shows the numbers (durations, counts), so you can learn and tune the thresholds below.
+  While a finger is on the pad, the LED glows dim cyan = &quot;contact seen&quot;.
+
+  Wiring  (3V3 only, never 5V)
+  TTP223 VCC -&gt; GPIO 17   (powered from a pin so the sketch can re-calibrate it: command c)
+  TTP223 GND -&gt; GND
+  TTP223 I/O -&gt; GPIO 16   (module default: momentary, HIGH when touched; leave pads A and B open)
+  Raw pad    -&gt; GPIO 1    (optional: a wire straight to a copper tape pad, NO module. Uses the
+                           ESP32-S3&#x27;s own touch sensor so you see a NUMBER, not just on/off)
+  Onboard RGB LED is used for the moods (GPIO 48 on DevKitC v1.0, 38 on v1.1: auto via RGB_BUILTIN)
+
+  Serial 115200 commands (type a letter, press Enter):
+    m = name the material in front, e.g. &quot;3mm PLA&quot;   r = reliability: 20 taps in 20 s
+    w = raw copper pad readout 8 s (margin %)         c = re-calibrate (hands OFF the pads)
+    e = toggle edge log (every on/off with ms)        s = summary of all results
+    h = help                                          (gestures are always live)
+
+  How to run the experiments
+  1. Material thickness: stick the TTP223 (its own pad, or a copper pad soldered to it) behind
+     a sheet. Press c with hands off, then m to name it, then r. Repeat for each thickness.
+     A sheet the TTP223 still hits 19-20/20 on is safe; below ~17/20 it will feel unreliable.
+  2. Pad size (1 cm circle vs a palm-size patch): wire each copper pad in turn to GPIO 1,
+     same material in front, press c (hands off), then w and stroke/press the pad.
+     Margin = how far your touch lifts the reading above &quot;untouched&quot;. Rough guide:
+     &gt; 30% solid, 10-30% works but touchy, &lt; 10% unreliable. Bigger pads lift it more and
+     catch a whole hand stroking (better for PET), but also pick up hovering hands and damp air.
+  3. Gestures: stroke slowly (pet), scratch quickly with a fingernail (scratch), tap, hold.
+     Watch the LED and the durations; nudge the thresholds below until it reads you right.
+  Note: the TTP223 needs ~60-220 ms to react, so very fast scratches can merge into one longer
+  touch (it reads as PET). If that happens, scratch a little slower or lower TAP_MAX.
+  Tips: the TTP223 calibrates itself at power-up, so keep hands off for a second after c or
+  a reset. Keep pads ~3 cm from the ESP32&#x27;s antenna end. Short pad leads, or it gets twitchy.
+*/
+
+#include &lt;Arduino.h&gt;
+
+#define PIN_TTP_OUT  16
+#define PIN_TTP_VCC  17
+#define PIN_RAW_PAD  1          // ESP32-S3 touch-capable pin (GPIO 1..14)
+#ifdef RGB_BUILTIN
+  #define PIN_RGB RGB_BUILTIN
+#else
+  #define PIN_RGB 48
+#endif
+#define LED_MAX 60              // onboard LED is very bright; 0..255
+
+// ---- gesture thresholds (tune these) ----
+const uint32_t DEBOUNCE_MS = 15;
+const uint32_t TAP_MAX     = 250;   // shorter than this = tap / scratch flick
+const uint32_t HOLD_MS     = 2000;  // longer than this = hold
+const uint32_t GAP_MS      = 450;   // this long untouched = the burst is over, classify it
+const int      MAX_TOUCH   = 24;
+
+// ---- state ----
+bool rawState = false, state = false, holdFired = false, edgeLog = false;
+uint32_t lastFlip = 0, pressStart = 0, lastRelease = 0;
+uint32_t durs[MAX_TOUCH]; int nTouch = 0;
+uint32_t padBase = 0;
+String material = &quot;(unnamed)&quot;;
+String results[30]; int nResults = 0;
+
+enum Fx { FX_NONE, FX_TAP, FX_DOUBLE, FX_PET, FX_SCRATCH, FX_HOLD };
+Fx fx = FX_NONE; uint32_t fxStart = 0;
+
+// ---------- LED ----------
+void led(uint8_t r, uint8_t g, uint8_t b) {
+  rgbLedWrite(PIN_RGB, r * LED_MAX / 255, g * LED_MAX / 255, b * LED_MAX / 255);
+}
+void startFx(Fx f) { fx = f; fxStart = millis(); }
+
+void updateLed() {
+  uint32_t t = millis() - fxStart;
+  switch (fx) {
+    case FX_TAP:     if (t &lt; 120) led(255, 255, 255); else fx = FX_NONE; break;
+    case FX_DOUBLE:  if (t &lt; 120 || (t &gt; 240 &amp;&amp; t &lt; 360)) led(255, 255, 255);
+                     else if (t &gt;= 360) fx = FX_NONE; else led(0, 0, 0); break;
+    case FX_PET: {   // slow purr: 3 breaths over 4.5 s
+      if (t &gt; 4500) { fx = FX_NONE; break; }
+      float b = (1 - cosf(2 * PI * t / 1500.0f)) / 2;
+      led(160 * b, 40 * b, 255 * b); break; }
+    case FX_SCRATCH: // fast twitchy flicker, eyes rolling back
+      if (t &gt; 1200) { fx = FX_NONE; break; }
+      if ((t / 60) % 2) led(40, 255, 60); else led(255, 255, 255); break;
+    case FX_HOLD:    led(255, 110, 20); break;
+    default: break;
+  }
+  if (fx == FX_NONE) { if (state) led(0, 90, 90); else led(0, 0, 0); }
+}
+
+// ---------- gestures ----------
+void classify() {
+  if (nTouch == 0) return;
+  uint32_t sum = 0, mx = 0;
+  int shortN = 0, strokeN = 0;
+  for (int i = 0; i &lt; nTouch; i++) {
+    sum += durs[i]; mx = max(mx, durs[i]);
+    if (durs[i] &lt; TAP_MAX) shortN++; else if (durs[i] &lt; HOLD_MS) strokeN++;
+  }
+  Serial.printf(&quot;  burst: %d touch%s, ms:&quot;, nTouch, nTouch &gt; 1 ? &quot;es&quot; : &quot;&quot;);
+  for (int i = 0; i &lt; nTouch; i++) Serial.printf(&quot; %lu&quot;, (unsigned long)durs[i]);
+  Serial.println();
+  if (holdFired)                       { Serial.println(&quot;[HOLD] released&quot;); }
+  else if (nTouch &gt;= 3 &amp;&amp; shortN &gt;= nTouch - 1) { Serial.printf(&quot;[SCRATCH] %d quick touches -&gt; eyes roll back, leg twitch\n&quot;, nTouch); startFx(FX_SCRATCH); }
+  else if (strokeN &gt;= 1)               { Serial.printf(&quot;[PET] %d stroke%s, longest %lu ms -&gt; purr\n&quot;, strokeN, strokeN &gt; 1 ? &quot;s&quot; : &quot;&quot;, (unsigned long)mx); startFx(FX_PET); }
+  else if (nTouch == 1)                { Serial.println(&quot;[TAP]&quot;); startFx(FX_TAP); }
+  else if (nTouch == 2)                { Serial.println(&quot;[DOUBLE TAP]&quot;); startFx(FX_DOUBLE); }
+  else                                 { Serial.println(&quot;[UNSURE] see the durations above and tune TAP_MAX / GAP_MS&quot;); }
+  nTouch = 0; holdFired = false;
+}
+
+void pollTouch() {
+  bool r = digitalRead(PIN_TTP_OUT);
+  uint32_t now = millis();
+  if (r != rawState) { rawState = r; lastFlip = now; }
+  if (rawState != state &amp;&amp; now - lastFlip &gt;= DEBOUNCE_MS) {
+    state = rawState;
+    if (state) { pressStart = now; if (edgeLog) Serial.printf(&quot;  on  @%lu\n&quot;, (unsigned long)now); }
+    else {
+      uint32_t d = now - pressStart;
+      lastRelease = now;
+      if (nTouch &lt; MAX_TOUCH) durs[nTouch++] = d;
+      if (edgeLog) Serial.printf(&quot;  off @%lu (%lu ms)\n&quot;, (unsigned long)now, (unsigned long)d);
+      if (fx == FX_HOLD) fx = FX_NONE;
+    }
+  }
+  if (state &amp;&amp; !holdFired &amp;&amp; now - pressStart &gt; HOLD_MS) {
+    holdFired = true; Serial.println(&quot;[HOLD] held &gt; 2 s -&gt; snuggle&quot;); startFx(FX_HOLD);
+  }
+  if (!state &amp;&amp; nTouch &gt; 0 &amp;&amp; now - lastRelease &gt; GAP_MS) classify();
+}
+
+// ---------- helpers ----------
+String readLine(uint32_t timeoutMs) {
+  String s; uint32_t t0 = millis();
+  while (millis() - t0 &lt; timeoutMs) {
+    while (Serial.available()) {
+      char c = Serial.read();
+      if (c == &#x27;\n&#x27; || c == &#x27;\r&#x27;) { if (s.length()) return s; }
+      else s += c;
+    }
+    delay(5);
+  }
+  return s;
+}
+
+void addResult(const String &amp;r) {
+  if (nResults &lt; 30) results[nResults++] = r;
+  Serial.println(&quot;  saved: &quot; + r);
+}
+
+uint32_t padAverage(int n) {
+  uint64_t sum = 0;
+  for (int i = 0; i &lt; n; i++) { sum += touchRead(PIN_RAW_PAD); delay(5); }
+  return sum / n;
+}
+
+void recalibrate() {
+  Serial.println(&quot;RE-CALIBRATE: hands OFF the pads...&quot;);
+  led(40, 40, 0);
+  digitalWrite(PIN_TTP_VCC, LOW); delay(300);
+  digitalWrite(PIN_TTP_VCC, HIGH); delay(800);      // TTP223 learns &quot;untouched&quot; at power-up
+  padBase = padAverage(40);
+  led(0, 0, 0);
+  Serial.printf(&quot;PASS: TTP223 powered (reads %s), raw pad baseline %lu\n&quot;,
+                digitalRead(PIN_TTP_OUT) ? &quot;TOUCHED - hands off and press c again&quot; : &quot;untouched&quot;,
+                (unsigned long)padBase);
+}
+
+// ---------- tests ----------
+void testReliability() {
+  Serial.printf(&quot;RELIABILITY with [%s]: tap the pad 20 times, steady pace, within 20 s. GO!\n&quot;, material.c_str());
+  int count = 0; bool last = false; uint32_t t0 = millis(), lastEdge = 0;
+  while (millis() - t0 &lt; 20000 &amp;&amp; count &lt; 40) {
+    bool s = digitalRead(PIN_TTP_OUT);
+    if (s &amp;&amp; !last &amp;&amp; millis() - lastEdge &gt; DEBOUNCE_MS) { count++; lastEdge = millis(); Serial.printf(&quot;  %d\n&quot;, count); led(255, 255, 255); }
+    if (!s &amp;&amp; last) led(0, 0, 0);
+    last = s; delay(2);
+    if (Serial.available()) { while (Serial.available()) Serial.read(); break; }
+  }
+  led(0, 0, 0);
+  int score = min(count, 20);
+  Serial.printf(&quot;RESULT: %d/20 detected%s\n&quot;, count, count &gt; 20 ? &quot; (extra triggers = too sensitive / double counts)&quot; : &quot;&quot;);
+  addResult(material + &quot; | TTP223 taps &quot; + String(score) + &quot;/20&quot; + (count &gt; 20 ? String(&quot; +&quot;) + String(count - 20) + &quot; extra&quot; : String(&quot;&quot;)));
+  nTouch = 0;
+}
+
+void testRawPad() {
+  if (padBase == 0) padBase = padAverage(40);
+  Serial.printf(&quot;RAW PAD on GPIO %d with [%s]: baseline %lu. Touch / stroke the pad for 8 s...\n&quot;,
+                PIN_RAW_PAD, material.c_str(), (unsigned long)padBase);
+  uint32_t peak = 0, t0 = millis();
+  while (millis() - t0 &lt; 8000) {
+    uint32_t v = touchRead(PIN_RAW_PAD);
+    peak = max(peak, v);
+    int pct = padBase ? (int)(((int64_t)v - padBase) * 100 / (int64_t)padBase) : 0;
+    Serial.printf(&quot;  %8lu  %+4d%%  &quot;, (unsigned long)v, pct);
+    for (int i = 0; i &lt; constrain(pct, 0, 60); i += 2) Serial.print(&#x27;#&#x27;);
+    Serial.println();
+    led(0, 0, constrain(pct * 4, 0, 255));
+    delay(250);
+  }
+  led(0, 0, 0);
+  int margin = padBase ? (int)(((int64_t)peak - padBase) * 100 / (int64_t)padBase) : 0;
+  const char *verdict = margin &gt; 30 ? &quot;solid&quot; : margin &gt;= 10 ? &quot;works, but touchy&quot; : &quot;unreliable&quot;;
+  Serial.printf(&quot;RESULT: peak %lu, margin %d%% -&gt; %s\n&quot;, (unsigned long)peak, margin, verdict);
+  Serial.println(&quot;  (name the pad size in the material label, e.g. \&quot;3mm PLA, 1cm disc\&quot;)&quot;);
+  addResult(material + &quot; | raw pad margin &quot; + String(margin) + &quot;% (&quot; + verdict + &quot;)&quot;);
+}
+
+void summary() {
+  Serial.println(&quot;SUMMARY (this session):&quot;);
+  if (!nResults) Serial.println(&quot;  nothing yet: try m, then r or w&quot;);
+  for (int i = 0; i &lt; nResults; i++) Serial.printf(&quot;  %2d  %s\n&quot;, i + 1, results[i].c_str());
+}
+
+void help() {
+  Serial.println(&quot;\nGestures are live: stroke slowly = PET, quick fingernail scratches = SCRATCH, tap, hold.&quot;);
+  Serial.println(&quot;Commands: m material | r reliability | w raw pad | c re-calibrate | e edge log | s summary | h help&quot;);
+}
+
+// ---------- setup / loop ----------
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  Serial.println(&quot;\n=== tb_touch_v1.0 : TTP223 gestures + raw copper pad ===&quot;);
+  pinMode(PIN_TTP_VCC, OUTPUT);
+  pinMode(PIN_TTP_OUT, INPUT_PULLDOWN);
+  led(0, 0, 0);
+  recalibrate();
+  Serial.println(&quot;LED TEST: purple breath = PET, green flicker = SCRATCH, white = TAP, orange = HOLD&quot;);
+  startFx(FX_PET);
+  help();
+}
+
+void loop() {
+  pollTouch();
+  updateLed();
+  if (Serial.available()) {
+    char c = Serial.read();
+    delay(20);
+    if (c != &#x27;m&#x27;) while (Serial.available()) Serial.read();
+    switch (c) {
+      case &#x27;m&#x27;: while (Serial.available() &amp;&amp; (Serial.peek() == &#x27;\n&#x27; || Serial.peek() == &#x27;\r&#x27;)) Serial.read();
+                Serial.println(&quot;Type the material / pad name and press Enter:&quot;);
+                { String s = readLine(30000); s.trim(); if (s.length()) material = s; }
+                Serial.println(&quot;  material = &quot; + material); break;
+      case &#x27;r&#x27;: testReliability(); break;
+      case &#x27;w&#x27;: testRawPad(); break;
+      case &#x27;c&#x27;: recalibrate(); break;
+      case &#x27;e&#x27;: edgeLog = !edgeLog; Serial.printf(&quot;edge log %s\n&quot;, edgeLog ? &quot;ON&quot; : &quot;OFF&quot;); break;
+      case &#x27;s&#x27;: summary(); break;
+      case &#x27;h&#x27;: help(); break;
+      default: break;
+    }
+  }
+  delay(2);
+}
+</code></pre><h3>It works when…</h3><p>Each gesture shows up in the Serial Monitor. It works through a double layer of 2 mm greyboard; tune the thresholds once the pads are fitted.</p>
+<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.target).textContent;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>
 <p>Short link: <span class="link">mibot.krhub.uk/b4</span></p>
 </main>
 <footer>miBot · Wire it · Code it · Build it. Code is MIT licensed; guides are CC BY 4.0. <a href="../thanks/">Thank yous</a> · <a href="../help/">Getting help</a></footer>

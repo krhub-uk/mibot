@@ -9,7 +9,7 @@ a{color:var(--green-dk);text-underline-offset:3px}
 .top a{color:#fff;text-decoration:none;font:600 1.3rem "Fredoka",sans-serif}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
 main{max-width:720px;margin:0 auto;padding:28px 20px 48px}
-h1,h2{font-family:"Fredoka",sans-serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
+h1,h2,h3{font-family:"Fredoka",sans-serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
 h1{font-size:2rem}
 .eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
 .link{font-family:ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px}

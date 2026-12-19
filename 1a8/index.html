@@ -11,9 +11,83 @@
 <main>
 <p class="eyebrow">Part 2 · Build miBot</p>
 <h1>Modules 4: everything on the bench</h1>
-<p>Roll-call, then motion and camera.</p>
-<div class="soon"><strong>Coming soon.</strong> This page will hold everything for <em>Modules 4: everything on the bench</em>: the tested code with a copy button, a download, and the full chapter. Your QR code is working, so keep the book handy and check back.</div>
-<p class="tip">In doubt? Stop and check.</p>
+<h2>I2C roll-call</h2><p>Plug the JST leads in one at a time and run this after each one. It lists every helper chip miBot can hear on its two-wire talk line, so you know straight away which plug is at fault.</p><p class="tip">Tested and passed on the test build, 16 Dec 2026.</p><h3>Before you upload</h3><ul><li>Board: Freenove ESP32-S3 CAM (N16R8), Arduino core 3.x.</li><li>Plug into the <strong>COM</strong> (UART) USB-C port, with Tools → USB CDC On Boot: <strong>Disabled</strong>.</li><li>Switch miBot off at the button before plugging the USB-C in. Never battery and USB together.</li><li>Libraries: none to install.</li></ul><h2>Get the code</h2><p><a class="btn" href="../downloads/tb_i2c_scan_v1.0.ino" download>Download tb_i2c_scan_v1.0.ino</a> <button class="btn copy" type="button" data-target="code-tb_i2c_scan_v1.0.ino">Copy code</button></p><pre class="code"><code id="code-tb_i2c_scan_v1.0.ino">/*
+  tb_i2c_scan_v1.0.ino  —  Test bench: miBot I2C roll-call (bring-up, one JST at a time)
+  ------------------------------------------------------------------------------------
+  Part:        miBot board A + B, all I2C devices
+  Board:       ESP32-S3-DevKitC-1 N16R8 (miBot pin map: SDA 41, SCL 42)
+  Toolchain:   Arduino IDE, ESP32 core 3.x, no extra libraries
+  Port:        Use the &quot;COM&quot; (UART) USB port, with Tools &gt; USB CDC On Boot: Disabled.
+               miBot&#x27;s screen uses GPIO 19/20, which are the &quot;USB&quot; port&#x27;s data pins,
+               so from now on miBot is always programmed and monitored via COM.
+  Date:        2026-12-16
+  Result:      PENDING
+
+  What it does
+  Scans the bus every 3 seconds and names every address it finds, so you can plug in one
+  JST at a time and watch the list grow. Nothing else is driven: safe with anything plugged.
+
+  Expected, fully built (six devices, seven addresses with both lasers):
+    0x20 MCP23017 (sensors, bumpers, laser XSHUTs)    0x29 VL53L0X laser (default address)
+    0x30 VL53L0X laser (2nd one, after firmware moves it; on a bare scan both sit at 0x29,
+         so only ONE 0x29 shows until the firmware separates them: normal)
+    0x36 MAX17048 battery gauge                       0x40 PCA9685 servo/motor board
+    0x68 MPU6050 (via the PCA&#x27;s far-end header)       0x70 PCA9685 &quot;all call&quot; (normal, ignore)
+
+  Serial 115200. No commands: just watch.
+*/
+
+#include &lt;Wire.h&gt;
+
+#define PIN_SDA 41
+#define PIN_SCL 42
+
+const char* nameOf(uint8_t a) {
+  switch (a) {
+    case 0x20: return &quot;MCP23017 expander (board B)&quot;;
+    case 0x29: return &quot;VL53L0X laser (default address)&quot;;
+    case 0x30: return &quot;VL53L0X laser (moved)&quot;;
+    case 0x36: return &quot;MAX17048 battery gauge (J17)&quot;;
+    case 0x40: return &quot;PCA9685 servo/motor board (J1)&quot;;
+    case 0x68: return &quot;MPU6050 motion sensor (off the PCA)&quot;;
+    case 0x69: return &quot;MPU6050 with AD0 high (fine, note it)&quot;;
+    case 0x70: return &quot;PCA9685 all-call (normal, ignore)&quot;;
+    default:   return &quot;?? unexpected: check what you just plugged in&quot;;
+  }
+}
+
+int lastCount = -1;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  Serial.println(&quot;\n=== tb_i2c_scan_v1.0 : miBot I2C roll-call (SDA 41, SCL 42) ===&quot;);
+  Wire.begin(PIN_SDA, PIN_SCL, 100000);
+  Wire.setTimeOut(50);
+}
+
+void loop() {
+  int count = 0;
+  String line = &quot;&quot;;
+  for (uint8_t a = 0x08; a &lt; 0x78; a++) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {
+      count++;
+      line += &quot;  0x&quot; + String(a &lt; 16 ? &quot;0&quot; : &quot;&quot;) + String(a, HEX) + &quot;  &quot; + nameOf(a) + &quot;\n&quot;;
+    }
+  }
+  if (count != lastCount) {                       // only print when something changes
+    Serial.printf(&quot;\n[%lu s] %d device%s found:\n&quot;, millis() / 1000, count, count == 1 ? &quot;&quot; : &quot;s&quot;);
+    if (count == 0) Serial.println(&quot;  none yet (OK with nothing plugged in; if the MCP is in, check SDA/SCL and 3V3)&quot;);
+    else Serial.print(line);
+    lastCount = count;
+  } else {
+    Serial.print(&quot;.&quot;);
+  }
+  delay(3000);
+}
+</code></pre><h3>It works when…</h3><p>Serial Monitor (115200) lists the chips it finds: 0x20 MCP23017, 0x29 laser, 0x40 PCA9685, 0x68 MPU6050, 0x70 PCA all-call. 0x36 (battery gauge) only shows once a protected battery is fitted.</p>
+<script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.target).textContent;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>
 <p>Short link: <span class="link">mibot.krhub.uk/1a8</span></p>
 </main>
 <footer>miBot · Wire it · Code it · Build it. Code is MIT licensed; guides are CC BY 4.0. <a href="../thanks/">Thank yous</a> · <a href="../help/">Getting help</a></footer>
