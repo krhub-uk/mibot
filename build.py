@@ -60,7 +60,7 @@ PAGES = [
     ("check", "All systems check", "Part 3 · Teach it tricks", "Every module tested in turn, with a tick each."),
     ("house", "Around the house", "Part 3 · Teach it tricks", "Reacts to other devices."),
     # part 4
-    ("s2", "Battery and dock", "Part 4 · What comes next", "The battery, the tap-on button and a simple dock."),
+    ("s2", "Battery, button and dock", "Part 4 · What comes next", "The battery, the on/off button, and charging through the battery board's USB-C. Docking is an optional level-up."),
     ("s3", "Stage 3: The Garage", "Part 4 · What comes next", "Speakers and a test bench."),
     ("s5", "Stage 5: Buddy to buddy", "Part 4 · What comes next", "Greetings and walkie-talkie."),
     ("more", "More ideas", "Part 4 · What comes next", "Where to go after the book."),
@@ -101,8 +101,8 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1
 
 
 DL = {
-  "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.1.pdf", "Veroboard build sheet V1.7.1 (PDF, 3 pages incl. 1:1 template)"),
-  "wiring": ("downloads/miBot_Wiring_Pages_v1.1.pdf", "Wiring pages v1.1 (PDF, 7 pages: power, I2C, LED chain, motors, sensors, screen, sound)"),
+  "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.6.pdf", "Veroboard build sheet V1.7.6 (PDF, 5 pages incl. 1:1 template and cable labels)"),
+  "wiring": ("downloads/miBot_Wiring_Pages_v2.4.pdf", "Wiring pages v2.4 (PDF, 10 pages: power, battery, I2C, LED chain, motors, PCA close-up, sensors, screen, sound, tinkering)"),
 }
 
 def dl_block(keys):
@@ -120,9 +120,9 @@ PLUGS = [
   ("J1", "PCA9685 (servo board)", "3V3 · GND · 5V · SCL · SDA", "A"),
   ("J2", "Lasers, front + rear (one each)", "SCL · SDA · 3V3 · GND · XSHUT", "B"),
   ("J4", "LED bumper data", "OUT · BACK", "B"),
-  ("J5", "Sensors", "GND · 5V · PIR · BMP-L · BMP-R", "B"),
+  ("J5", "Sensors (its GND is for the PIR only)", "GND · 5V · PIR · BMP-L · BMP-R", "B"),
   ("J6", "Sonar", "GND · TRIG · ECHO · 3V3", "A"),
-  ("J7", "Screen", "3V3 · DC · RES · BLK · SDA · SCL · GND", "A"),
+  ("J7", "Screen (clock and data from ESP32 pins 39/40)", "3V3 · DC · RES · BLK · SDA · SCL · GND", "A"),
   ("J8", "Mics, left + right (one each)", "BCLK · WS · 3V3 · GND · SD", "A"),
   ("J9", "Encoders, left + right (one each)", "ENC · 3V3 · GND", "A"),
   ("J10", "Amp", "5V · GND · BCLK · WS · DIN", "A"),
@@ -130,6 +130,9 @@ PLUGS = [
   ("J12", "LED bumper power", "GND · 5V", "A"),
   ("J13", "LED spoiler power", "GND · 5V", "A"),
   ("J14", "LED spare: the tinker port (end of the chain)", "OUT · BACK", "B"),
+  ("J17", "Battery gauge (MAX17048)", "SCL · SDA · 3V3 · GND", "see sheet"),
+  ("J18", "Tinker JST", "GPB5 · GPB6 · GPA6", "B"),
+  ("J19", "Bumper GND (right-angle)", "GND · GND", "B"),
   ("J15 → J15b", "Board A to board B link (crossed lead)", "A: 3V3 · GND · 5V · SCL · SDA → B: GND · 5V · 3V3 · SCL · SDA", "A → B"),
   ("J16 → J16b", "Board A to board B data", "A: LED · TRIG · RES · BLK → B: TRIG · RES · BLK · LED", "A → B"),
   ("Tinker power", "3-pin female header", "GND · 5V · 3V3", "B"),
@@ -146,10 +149,10 @@ LED_CHAIN = ('<h2>The LED chain</h2><p>ESP32 pin 47 → 330 Ω → J16 → J4 bu
 CONTENT = {
   "pins": lambda: (
     '<p>Two veroboards, each on its own shelf: <strong>board A</strong> carries the ESP32 and J1, J3, J6–J10, J12, J13; '
-    '<strong>board B</strong> carries the MCP23017 and J2, J4, J5, J11, J14 and the tinker power header. '
+    '<strong>board B</strong> carries the MCP23017 and J2, J4, J5, J11, J14, J18, J19 and the tinker power header. '
     'Power comes in from the battery board through J3; board B gets all its power through J15 only.</p>'
     + plug_table() + LED_CHAIN
-    + '<p class="tip">Wire colours: red = 5 V, orange = 3.3 V, black = ground.</p>'
+    + '<p class="tip">Wire colours: red = 5 V, orange = 3.3 V, black = ground. Wire sizes: every 5V, battery or motor-power wire and its GND is 22 AWG (0.64 mm); everything else 26–28 AWG (0.40–0.32 mm).</p>'
     + dl_block(["veroboard", "wiring"])),
   "1b5": lambda: (
     '<p>The shelf is where miBot\'s brain lives: two veroboards at the rear, each on its own shelf supported from the side panels. '
@@ -164,7 +167,7 @@ CONTENT = {
     '<li>Fit the female headers (ESP32, MCP, tinker power).</li>'
     '<li>Fit each JST plug with its wide side where the drawing shades it.</li>'
     '<li>Do the meter checks below.</li>'
-    '<li>Plug in the ESP32 and MCP, and power up on USB.</li></ol>'
+    '<li>Plug in the ESP32 and MCP, and power up from J3 (battery board) or the ESP32\'s USB-C, never both.</li></ol>''<h2>Bring-up order</h2><p>Bench 5V with no chips fitted → ESP32 → MCP → one JST plug at a time → battery last.</p>'
     '<h2>Before power-up (ESP32 and MCP not plugged in)</h2><ul>'
     '<li>3V3 to GND: no beep · 5V to GND: no beep · 3V3 to 5V: no beep · J3 5V to GND: no beep</li>'
     '<li>Across each cut: no beep</li>'
