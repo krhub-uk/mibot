@@ -2,6 +2,7 @@
 /parts
 /help
 /updates
+/ide
 /start
 /power
 /prep
@@ -36,6 +37,9 @@
 /1b3
 /paint
 /1b4
+/fit
+/leads
+/wheels
 /solder
 /1b5
 /1b6

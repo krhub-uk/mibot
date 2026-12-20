@@ -10,6 +10,7 @@ PAGES = [
     ("help", "Getting help", "Help", "Stuck? Where to ask, and what to tell us so we can help."),
     ("updates", "For helpers: how updates work", "Back pages", "How miBot checks for new code over Wi-Fi, and how to roll back."),
     # front
+    ("ide", "Arduino IDE setup", "Front pages", "The settings miBot needs in the Arduino IDE."),
     ("start", "How to use this book", "Front pages", "Beginner and Assisted steps, QR codes, wire colours and your two guides."),
     ("power", "Power for your bench", "Front pages", "The tested bench supply, plus other options."),
     ("prep", "Prep first: done for you before you start", "Front pages", "The soldering and drilling your helper does first."),
@@ -35,6 +36,9 @@ PAGES = [
     ("1b3", "Body 3: Holes, bumper and ears", "Part 2 · Build miBot", "Every hole before paint, a springy bumper, quiet ears."),
     ("paint", "Body 4: Paint it", "Part 2 · Build miBot", "Your own colours."),
     ("1b4", "Track drive", "Part 2 · Build miBot", "Motors into the tracks."),
+    ("fit", "Fitting it all in", "Part 2 · Build miBot", "Where everything sits inside the body."),
+    ("leads", "Making the leads", "Part 2 · Build miBot", "Crimping and labelling the JST leads."),
+    ("wheels", "Wheels and tracks", "Part 2 · Build miBot", "Fitting the motors, wheels and tracks."),
     ("solder", "Soldering practice", "Part 2 · Build miBot", "Good joints, a tinned tip, fixing bridges."),
     ("1b5", "The shelf", "Part 2 · Build miBot", "The brain's circuit board and power-up checks."),
     ("1b6", "The wiring harness", "Part 2 · Build miBot", "One plug from lid to tub."),
@@ -223,8 +227,9 @@ COPY_JS = ('<script>document.querySelectorAll("button.copy").forEach(function(b)
 
 INROBOT = ('<li>Board: Freenove ESP32-S3 CAM (N16R8), Arduino core 3.x.</li>'
            '<li>Plug into the <strong>COM</strong> (UART) USB-C port, with Tools → USB CDC On Boot: <strong>Disabled</strong>.</li>'
-           '<li>Switch miBot off at the button before plugging the USB-C in. Never battery and USB together.</li>'
-           '<li>Testing with USB plugged in? Feed bench 5V into J3 too.</li>')
+           '<li>Switch miBot off at the button before plugging the USB-C in.</li>'
+           '<li><strong>USB and battery/bench power never together.</strong> Some tests say "USB is enough"; others say "bench 5 V, USB unplugged": upload first, unplug the USB, then power from J3.</li>'
+           '<li>IDE settings: see <a href="../ide/">Arduino IDE setup</a>.</li>')
 
 def sketch(title, file, intro, setup, works, passed="19 Dec 2026"):
     return (f'<h2>{html.escape(title)}</h2><p>{intro}</p>'
@@ -240,7 +245,7 @@ CONTENT_MORE = {
       "Serial Monitor (115200) lists the chips it finds: 0x20 MCP23017, 0x29 laser, 0x40 PCA9685, 0x68 MPU6050, 0x70 PCA all-call. 0x36 (battery gauge) only shows once a protected battery is fitted.", "16 Dec 2026"),
   "1b4": lambda: sketch("PCA9685 test: servo, wheels, buzz and dish light", "tb_pca_v1.0.ino",
       "Everything that moves runs off the PCA9685. This test drives the dish servo, both wheels, the buzz motor and the dish light one at a time, plus a check of the MPU6050 beside it.",
-      INROBOT + "<li>Power from the bench supply (5V into J3), not the battery yet.</li><li>Wheels off the desk: stand miBot on a box. Nothing moves until you ask it to.</li><li>Libraries: none to install.</li>",
+      INROBOT + "<li>Bench 5 V into J3, USB unplugged (not the battery yet).</li><li>Wheels off the desk: stand miBot on a box. Nothing moves until you ask it to.</li><li>Libraries: none to install.</li>",
       "Each part responds to its letter in the Serial Monitor (115200). If one wheel doesn't turn but the other does, check its gearbox first: that's a mechanical fault, not wiring.", "16 Dec 2026"),
   "1a6": lambda: sketch("Screen test in miBot", "tb_screen_mibot_v1.4.ino",
       "Tests the 2-inch screen exactly as it's wired inside miBot: clock on pin 39, data on 40, DC on 2, CS to ground, with reset and backlight driven by the MCP on board B.",
@@ -253,7 +258,7 @@ CONTENT_MORE = {
       "Each gesture shows up in the Serial Monitor. It works through a double layer of 2 mm greyboard; tune the thresholds once the pads are fitted.", "13 Dec 2026")),
   "check": lambda: sketch("Smoke test: every part, one letter each", "tb_mibot_smoke_v1.5.ino",
       "The all-in-one check. Type one letter and that part runs on a loop until you type <strong>x</strong>: i I2C, s screen, l lights, v servo, w/e wheels, b buzz, d dish light, k speaker, m mics, and more. <strong>a</strong> runs everything once.",
-      INROBOT + "<li>Bench 5V into J3 (servo, wheels and LEDs need it).</li><li>Libraries: Adafruit ST7789 (+ GFX), Adafruit NeoPixel, VL53L0X by Pololu.</li><li>Wheels off the desk; servo free to move.</li>",
+      INROBOT + "<li>Bench 5 V, USB unplugged: the servo, wheels and LEDs need J3 power.</li><li>Libraries: Adafruit ST7789 (+ GFX), Adafruit NeoPixel, VL53L0X by Pololu.</li><li>Wheels off the desk; servo free to move.</li>",
       "Every part does its thing in turn. The battery gauge waits until a protected battery is fitted. It's doing a thing!"),
   "name": lambda: ('<p>For now miBot wakes up to <strong>"Hi ESP"</strong>. Choosing your own wake word comes later, once the code for it is tested.</p>'
       '<div class="soon"><strong>Coming soon:</strong> how to set your own name.</div>'),
@@ -262,7 +267,7 @@ _ledstrip = CONTENT["1a5"]
 CONTENT_MORE["1a5"] = lambda: (_ledstrip()
   + sketch("Senses: PIR, bumpers, sonar, lasers, encoders", "tb_sensors_v1.0.ino",
       "Checks every sense in one go: the PIR, both bumpers, the sonar, both lasers and the wheel encoders.",
-      INROBOT + "<li>Bench 5V into J3.</li><li>Library: <strong>VL53L0X</strong> by Pololu.</li>",
+      INROBOT + "<li>Bench 5 V into J3, USB unplugged.</li><li>Library: <strong>VL53L0X</strong> by Pololu.</li>",
       "Each sense reports in the Serial Monitor. Bumpers are checked every half second here, so a very quick click can be missed.", "16 Dec 2026")
   + sketch("Sonar on its real wiring", "tb_sonar_direct_v1.1.ino",
       "Tests the sonar exactly as built: trigger from the MCP, echo straight into ESP32 pin 45 through J6.",
@@ -313,6 +318,13 @@ CONTENT_LAST = {
       + "".join(f'<li><a href="{u}" rel="noopener">{html.escape(t)}</a>: {html.escape(d)}</li>' for t,u,d in LEARN)
       + '</ul>'),
 }
+CONTENT_LAST["ide"] = lambda: ('<p>Set these in the Arduino IDE (Tools menu) before you upload anything to miBot:</p><ul>'
+    '<li><strong>Board:</strong> ESP32S3 Dev Module (ESP32 core 3.x)</li>'
+    '<li><strong>Partition Scheme:</strong> ESP SR 16M</li>'
+    '<li><strong>PSRAM:</strong> OPI PSRAM</li>'
+    '<li><strong>USB CDC On Boot:</strong> Disabled</li>'
+    '<li><strong>Port:</strong> plug into the board\'s <strong>COM</strong> USB-C socket (not the one marked USB)</li></ul>'
+    '<p class="tip">USB and battery/bench power never together. Switch miBot off at the button before plugging in.</p>')
 CONTENT.update(CONTENT_LAST)
 
 GO_PAGE = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">
