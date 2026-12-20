@@ -11,7 +11,7 @@
 <main>
 <p class="eyebrow">Front pages</p>
 <h1>Arduino IDE setup</h1>
-<p>Set these in the Arduino IDE (Tools menu) before you upload anything to miBot:</p><ul><li><strong>Board:</strong> ESP32S3 Dev Module (ESP32 core 3.x)</li><li><strong>Partition Scheme:</strong> ESP SR 16M</li><li><strong>PSRAM:</strong> OPI PSRAM</li><li><strong>USB CDC On Boot:</strong> Disabled</li><li><strong>Port:</strong> plug into the board's <strong>COM</strong> USB-C socket (not the one marked USB)</li></ul><p class="tip">USB and battery/bench power never together. Switch miBot off at the button before plugging in.</p>
+<p>Set these in the Arduino IDE (Tools menu) before you upload anything to miBot:</p><ul><li><strong>Board:</strong> ESP32S3 Dev Module (ESP32 core 3.x)</li><li><strong>Partition Scheme:</strong> ESP SR 16M</li><li><strong>PSRAM:</strong> OPI PSRAM</li><li><strong>USB CDC On Boot:</strong> Disabled</li><li><strong>Port:</strong> plug into the board's <strong>COM</strong> USB-C socket (not the one marked USB)</li></ul><p class="tip">USB and battery/bench power never together. Switch miBot off at the button before plugging in. Testing on USB only? Set <strong>USB_SAFE</strong> to 1 in settings.h.</p>
 <script>document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){var t=document.getElementById(b.dataset.target).textContent;navigator.clipboard.writeText(t).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy code"},1500)});});});</script>
 <p>Short link: <span class="link">mibot.krhub.uk/ide</span></p>
 </main>

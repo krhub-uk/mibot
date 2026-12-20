@@ -107,7 +107,7 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1
 DL = {
   "veroboard": ("downloads/miBot_Veroboard_BuildSheet_V1.7.6.pdf", "Veroboard build sheet V1.7.6 (PDF, 5 pages incl. 1:1 template and cable labels)"),
   "patterns": ("downloads/miBot_Body_v2.7.5_patterns.pdf", "Body patterns v2.7.5 (PDF, 3 sheets: print at 100%)"),
-  "wiring": ("downloads/miBot_Wiring_Pages_v2.5.pdf", "Wiring pages v2.5 (PDF, 10 pages: power, battery, I2C, LED chain, motors, PCA close-up, sensors, screen, sound, tinkering)"),
+  "wiring": ("downloads/miBot_Wiring_Pages_v2.6.pdf", "Wiring pages v2.6 (PDF, 10 pages: power, battery, I2C, LED chain, motors, PCA close-up, sensors, screen, sound, tinkering)"),
 }
 
 def dl_block(keys):
@@ -229,6 +229,7 @@ INROBOT = ('<li>Board: Freenove ESP32-S3 CAM (N16R8), Arduino core 3.x.</li>'
            '<li>Plug into the <strong>COM</strong> (UART) USB-C port, with Tools → USB CDC On Boot: <strong>Disabled</strong>.</li>'
            '<li>Switch miBot off at the button before plugging the USB-C in.</li>'
            '<li><strong>USB and battery/bench power never together.</strong> Some tests say "USB is enough"; others say "bench 5 V, USB unplugged": upload first, unplug the USB, then power from J3.</li>'
+           '<li>Testing on USB only? Set <strong>USB_SAFE</strong> to 1 in settings.h.</li>'
            '<li>IDE settings: see <a href="../ide/">Arduino IDE setup</a>.</li>')
 
 def sketch(title, file, intro, setup, works, passed="19 Dec 2026"):
@@ -324,13 +325,39 @@ CONTENT_LAST["ide"] = lambda: ('<p>Set these in the Arduino IDE (Tools menu) bef
     '<li><strong>PSRAM:</strong> OPI PSRAM</li>'
     '<li><strong>USB CDC On Boot:</strong> Disabled</li>'
     '<li><strong>Port:</strong> plug into the board\'s <strong>COM</strong> USB-C socket (not the one marked USB)</li></ul>'
-    '<p class="tip">USB and battery/bench power never together. Switch miBot off at the button before plugging in.</p>')
+    '<p class="tip">USB and battery/bench power never together. Switch miBot off at the button before plugging in. Testing on USB only? Set <strong>USB_SAFE</strong> to 1 in settings.h.</p>')
 CONTENT.update(CONTENT_LAST)
 
 GO_PAGE = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url={target}"><link rel="canonical" href="{target}"><title>Want to know more? · miBot</title></head>
 <body><p>Taking you to <a href="{target}">{target}</a>…</p></body></html>
 """
+
+import csv as _csv
+def parts_page():
+    path = os.path.join(OUT, "downloads", "mibot_parts_v1.0.csv")
+    if not os.path.exists(path):
+        return '<div class="soon"><strong>Coming soon.</strong></div>'
+    rows = list(_csv.DictReader(open(path, encoding="utf-8")))
+    out = ['<p>Every part, numbered by bag: <strong>3-02</strong> means bag 3, item 2. Quantities are for one miBot. '
+           'Links go to one place to buy each part; any equivalent part works.</p>',
+           '<p><a class="btn" href="../downloads/mibot_parts_v1.0.csv" download>Download the parts list (CSV)</a></p>']
+    bags = {}
+    for r in rows:
+        bags.setdefault((int(r["bag"]), r["bag_name"]), []).append(r)
+    for (b, name), items in sorted(bags.items()):
+        trs = []
+        for r in items:
+            link = f'<a href="{html.escape(r["buy_link"])}" rel="noopener nofollow">Buy</a>' if r["buy_link"] else "—"
+            opt = " <em>(optional)</em>" if r.get("optional", "").strip() else ""
+            note = html.escape(r.get("note", ""))
+            trs.append(f'<tr><td><strong>{html.escape(r["code"])}</strong></td><td>{html.escape(r["part"])}{opt}'
+                       f'{"<br><small>" + note + "</small>" if note else ""}</td><td>{html.escape(r["qty_per_miBot"])}</td><td>{link}</td></tr>')
+        out.append(f'<h2>Bag {b}: {html.escape(name)}</h2><div class="tbl"><table><thead><tr><th>No.</th><th>Part</th><th>Qty</th><th>Buy</th></tr></thead>'
+                   f'<tbody>{"".join(trs)}</tbody></table></div>')
+    out.append('<p class="tip">Prices and stock change: if a link stops working, search for the part name. In doubt? Stop and check.</p>')
+    return "".join(out)
+CONTENT["parts"] = parts_page
 
 def page(title, body, depth):
     root = "../" * depth
