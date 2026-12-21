@@ -296,15 +296,14 @@ CONTENT_LAST = {
       '<p class="tip">In doubt? Stop and check. Measure twice, cut once.</p>'
       '<p>Cut lines are on the <a href="../patterns/">pattern sheets</a>.</p>'),
   "name": lambda: ('<p>Say <strong>"Hi ESP"</strong> on its own and miBot dances.</p>'
-      '<div class="soon"><strong>Coming soon:</strong> spoken commands, and choosing your own wake word.</div>'),
+      '<div class="soon"><strong>Coming soon:</strong> spoken commands, and choosing your own wake word.</div>' + os_block()),
   "1a9": lambda: ('<p>Once miBot is on your Wi-Fi it has its own control page. On a phone or computer on the same Wi-Fi, go to '
       '<span class="link">mibot.local</span>.</p>'
       '<h2>Guard mode</h2><p>In Guard mode miBot keeps watch and lets you know if something moves. Voice control for it is coming soon.</p>'
       '<h2>Keep your secrets secret</h2><ul>'
       '<li>Your Wi-Fi name and password go in a file called <strong>secrets.h</strong> on your own computer. Never share it, post it or upload it anywhere.</li>'
       '<li>Don\'t post Guard photos, or anything that shows where you live.</li>'
-      '<li>Using an AI app? Use your adult\'s AI app together.</li></ul>'
-      '<div class="soon"><strong>Coming soon:</strong> the miBot OS download, once it has passed on the test build.</div>'),
+      '<li>Using an AI app? Use your adult\'s AI app together.</li></ul>' + os_block()),
   "more": lambda: ('<p>Ideas for after the book. The first one is a level-up you can prepare now.</p>'
       '<h2>Level-up: docking prep</h2><p>miBot V1 has no dock: you charge through the USB-C. If you want to add a pogo-pin dock later, prepare for it while miBot is open:</p>'
       '<ul><li>Run a spare 22 AWG (0.64 mm) red and black pair from the battery board area, and coil it in reserve.</li>'
@@ -368,6 +367,21 @@ def parts_page():
     out.append('<p class="tip">Prices and stock change: if a link stops working, search for the part name. In doubt? Stop and check.</p>')
     return "".join(out)
 CONTENT["parts"] = parts_page
+
+def os_block():
+    if not os.path.exists(os.path.join(OUT, "downloads", "mibot_os_v1.0.zip")):
+        return '<div class="soon"><strong>Coming soon:</strong> the miBot OS download, once it has passed on the test build.</div>'
+    return ('<h2>Get miBot OS v1.0</h2>'
+        '<p>The whole program that runs miBot: faces, lights, sound, Ouch, Pet me, Dance, Explore, Sleepy, "Hi ESP", the Wi-Fi page and Guard mode. It starts Calm; hold two pads for 3 seconds for Needy.</p>'
+        '<p class="tip">Tested and passed on the test build, 21 Dec 2026.</p>'
+        '<p><a class="btn" href="../downloads/mibot_os_v1.0.zip" download>Download miBot OS v1.0 (zip)</a></p>'
+        '<h3>Before you upload</h3><ol>'
+        '<li>Unzip it and open <strong>mibot_os.ino</strong> in the Arduino IDE.</li>'
+        '<li>Copy <strong>secrets_TEMPLATE.h</strong> to <strong>secrets.h</strong> and fill in your Wi-Fi name and password. It stays on your computer: never share it.</li>'
+        '<li>First time on a board? Do the <a href="../ide/">voice-model routine</a> once (ESP SR 16M, Wi-Fi off).</li>'
+        '<li>Then every upload: the <a href="../ide/">every-upload routine</a> (Partition "Custom", COM socket, CDC On Boot Disabled, OPI PSRAM).</li>'
+        '<li>On USB only? Set <strong>USB_SAFE</strong> to 1 in settings.h. USB and battery/bench power never together.</li>'
+        '<li>Plug the camera straight into the board: no ribbon extension.</li></ol>')
 
 def page(title, body, depth):
     root = "../" * depth
