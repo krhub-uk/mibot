@@ -68,6 +68,7 @@
 /s5
 /more
 /filming
+/nuggets
 /glossary
 /wires
 /labels

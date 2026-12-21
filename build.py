@@ -70,6 +70,7 @@ PAGES = [
     ("more", "More ideas", "Part 4 · What comes next", "Where to go after the book."),
     # back
     ("filming", "Filming your build", "Back pages", "Staying safe on camera, and sharing your build."),
+    ("nuggets", "Nuggets", "Back pages", "Check your nugget answers."),
     ("glossary", "Glossary", "Back pages", "Words from the book, in plain English."),
     ("wires", "Wire chart", "Back pages", "Wire sizes (AWG and copper diameter), where each is used on miBot, safe current, measuring unlabelled wire, and spotting copper-clad aluminium."),
     ("labels", "Tub and bag labels", "Back pages", "Print-and-stick labels for project tubs and part bags."),
@@ -294,14 +295,11 @@ CONTENT_LAST = {
       '<p>Then fit the springy bumper and the quiet ears.</p>'
       '<p class="tip">In doubt? Stop and check. Measure twice, cut once.</p>'
       '<p>Cut lines are on the <a href="../patterns/">pattern sheets</a>.</p>'),
-  "name": lambda: ('<p>miBot wakes up when you say <strong>"Hi ESP"</strong>. Then try one of these:</p>'
-      '<ul><li><strong>dance</strong></li><li><strong>go to sleep</strong></li><li><strong>look around</strong></li>'
-      '<li><strong>guard mode</strong></li><li><strong>wake up</strong></li></ul>'
-      '<p>Choosing your own wake word comes later, once that code has been tested.</p>'
-      '<div class="soon"><strong>Coming soon:</strong> the miBot OS download, once it has passed on the test build.</div>'),
+  "name": lambda: ('<p>Say <strong>"Hi ESP"</strong> on its own and miBot dances.</p>'
+      '<div class="soon"><strong>Coming soon:</strong> spoken commands, and choosing your own wake word.</div>'),
   "1a9": lambda: ('<p>Once miBot is on your Wi-Fi it has its own control page. On a phone or computer on the same Wi-Fi, go to '
       '<span class="link">mibot.local</span>.</p>'
-      '<h2>Guard mode</h2><p>Say "Hi ESP… guard mode" and miBot keeps watch and lets you know if something moves. Say "wake up" to stop.</p>'
+      '<h2>Guard mode</h2><p>In Guard mode miBot keeps watch and lets you know if something moves. Voice control for it is coming soon.</p>'
       '<h2>Keep your secrets secret</h2><ul>'
       '<li>Your Wi-Fi name and password go in a file called <strong>secrets.h</strong> on your own computer. Never share it, post it or upload it anywhere.</li>'
       '<li>Don\'t post Guard photos, or anything that shows where you live.</li>'
@@ -319,13 +317,25 @@ CONTENT_LAST = {
       + "".join(f'<li><a href="{u}" rel="noopener">{html.escape(t)}</a>: {html.escape(d)}</li>' for t,u,d in LEARN)
       + '</ul>'),
 }
-CONTENT_LAST["ide"] = lambda: ('<p>Set these in the Arduino IDE (Tools menu) before you upload anything to miBot:</p><ul>'
-    '<li><strong>Board:</strong> ESP32S3 Dev Module (ESP32 core 3.x)</li>'
-    '<li><strong>Partition Scheme:</strong> ESP SR 16M</li>'
-    '<li><strong>PSRAM:</strong> OPI PSRAM</li>'
-    '<li><strong>USB CDC On Boot:</strong> Disabled</li>'
-    '<li><strong>Port:</strong> plug into the board\'s <strong>COM</strong> USB-C socket (not the one marked USB)</li></ul>'
-    '<p class="tip">USB and battery/bench power never together. Switch miBot off at the button before plugging in. Testing on USB only? Set <strong>USB_SAFE</strong> to 1 in settings.h.</p>')
+CONTENT_LAST["ide"] = lambda: ('<p>miBot uses two routines in the Arduino IDE. Most of the time you only need the first.</p>'
+    '<div class="soon"><strong>Warning:</strong> Tools → Erase All Flash Before Sketch Upload: <strong>always Disabled</strong>. Turning it on wipes miBot\'s voice model.</div>'
+    '<h2>1. Every upload</h2><ul>'
+    '<li>Use the <strong>newest esp32 package</strong> (Boards Manager).</li>'
+    '<li><strong>Partition Scheme:</strong> Custom. The partitions.csv file sits in the sketch folder.</li>'
+    '<li><strong>Port:</strong> the board\'s <strong>COM</strong> (UART) USB-C socket.</li>'
+    '<li><strong>USB CDC On Boot:</strong> Disabled.</li>'
+    '<li><strong>PSRAM:</strong> OPI PSRAM.</li>'
+    '<li>On USB only? Set <strong>USB_SAFE</strong> to 1 in settings.h.</li></ul>'
+    '<h2>2. Only when the voice model is missing</h2>'
+    '<p>Do this once if miBot says <em>"voice: off - no voice model"</em>, or after a new board, an esp32 package update or a flash erase:</p><ol>'
+    '<li>Set the Partition Scheme to <strong>ESP SR 16M</strong> and turn Wi-Fi off.</li>'
+    '<li>Upload once.</li>'
+    '<li>Set the Partition Scheme back to <strong>Custom</strong> and carry on with routine 1.</li></ol>'
+    '<p class="tip">USB and battery/bench power never together. Switch miBot off at the button before plugging in; the J3 lead is either fully in or fully out.</p>')
+CONTENT_LAST["nuggets"] = lambda: ('<div class="soon"><strong>Coming soon.</strong> A place to check your nugget answers. The answers are never printed in the book, and this page won\'t save anything or use cookies.</div>')
+CONTENT_LAST["start"] = lambda: ('<p>Beginner steps are for you; Assisted steps are where your helper joins in. Each chapter has a QR code and a short link to its page here.</p>'
+    '<h2>Meet miBot\'s moods</h2><p>miBot wakes up <strong>Calm</strong>. Hold two touch pads for 3 seconds to switch it to <strong>Needy</strong>.</p>'
+    '<div class="soon"><strong>Coming soon:</strong> the full guide to using this book.</div>')
 CONTENT.update(CONTENT_LAST)
 
 GO_PAGE = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">
