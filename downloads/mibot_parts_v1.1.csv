@@ -15,8 +15,7 @@ bag,bag_name,code,part,qty_per_miBot,optional,buy_link,note
 1,Basics,1-01,1628-piece breadboard starter kit,1,,https://www.amazon.co.uk/dp/B0FFTDD9JQ,
 1,Basics,1-02,Second 10k potentiometer + slide switch,1,yes,https://www.amazon.co.uk/dp/B07ZHZ65QS,only if 1-01 lacks a second pot or slide switch
 2,The brain,2-01,Freenove ESP32-S3 CAM N16R8,1,,https://www.amazon.co.uk/dp/B0F48DV38M,
-2,The brain,2-02,Camera FPC cable 24-pin 0.5 mm 100 mm,1,,https://www.amazon.co.uk/dp/B0FKBS8JSG,
-2,The brain,2-03,Camera FPC 24-pin extension boards,1,,https://www.amazon.co.uk/dp/B09VPHYT84,
+2,The brain,2-02,"Longer camera cable (OEM quality), parked",1,pending,,pending: the camera plugs straight into the board for now; a longer good-quality cable is still to be found
 3,Lights,3-01,WS2812 LED strip piece,1,,https://www.amazon.co.uk/dp/B0F246MP6W,
 3,Lights,3-02,WS2812 8-LED stick (spoiler),2,,https://www.amazon.co.uk/dp/B0F246MP6W,
 4,Senses,4-01,HC-SR501 PIR,1,,https://www.amazon.co.uk/dp/B07XRDXMX5,
@@ -41,7 +40,7 @@ bag,bag_name,code,part,qty_per_miBot,optional,buy_link,note
 7,Motion,7-03,470 µF capacitor,1,,https://www.amazon.co.uk/dp/B0FFTDD9JQ,
 7,Motion,7-04,SG90 servo (5-pack),1,,https://www.amazon.co.uk/dp/B0H33BHCD4,
 7,Motion,7-05,Chain-sprocket fidget spinner,2,,https://www.amazon.co.uk/dp/B0GL2BX6RG,
-7,Motion,7-06,iPhone vibration motor,1,,,
+7,Motion,7-06,iPhone vibration motor,1,,https://www.amazon.co.uk/dp/B0CP5T2NWF,salvaged from an old iPhone; any 3V 10 mm coin vibration motor works
 7,Motion,7-07,"2N3904, 1N4148, 220, 10k, 330, 100k",1 set,,https://www.amazon.co.uk/dp/B0FFTDD9JQ,
 8,Body,8-01,Greyboard 2.5 mm,1 sheet,,https://www.amazon.co.uk/dp/B0GR9S5X6K,
 8,Body,8-02,M2 screws and nuts,1 bag,,https://www.amazon.co.uk/dp/B07TNT5NMY,
@@ -51,11 +50,11 @@ bag,bag_name,code,part,qty_per_miBot,optional,buy_link,note
 9,Shelf and harness,9-04,"Rainbow ribbon cable, 10-way, 6 m (QWORK)",1 reel,,https://www.amazon.co.uk/dp/B09R42ZGQD,
 9,Shelf and harness,9-05,Thin silicone-insulated wire kit (26 AWG (0.40 mm) to 30 AWG (0.25 mm)),1 kit,,https://www.amazon.co.uk/dp/B089CZFDX2,
 9,Shelf and harness,9-06,Heat-shrink assortment,1 assortment,,https://www.amazon.co.uk/dp/B092VWZN4W,
-9,Shelf and harness,9-09,Nylon M2 screws and washers,4,,,
-9,Shelf and harness,9-10,M2 × 5 mm countersunk screws (DIN 965),4,,,never longer than 5 mm
-9,Shelf and harness,9-11,M1.6 × 4 mm pan-head screws,4,,,
+9,Shelf and harness,9-09,Nylon M2 screws and washers,4,,https://www.amazon.co.uk/dp/B076FTBPL1,
+9,Shelf and harness,9-10,M2 × 5 mm countersunk screws (DIN 965),4,,https://www.amazon.co.uk/dp/B07NXVRRCG,never longer than 5 mm; raised or flat countersunk both fine
+9,Shelf and harness,9-11,M1.6 × 4 mm pan-head screws,4,,https://www.amazon.co.uk/dp/B08KWGYQKY,
 9,Shelf and harness,9-12,"Perspex sheet, 2 mm (clear)","1 set (shelf A, shelf B, screen piece)",,https://www.amazon.co.uk/dp/B0CCF2VW9P,same listing as 5-02; choose 2 mm
-9,Shelf and harness,9-13,"22 AWG (0.64 mm) silicone wire, red + black",1 m of each colour,,,
+9,Shelf and harness,9-13,"22 AWG (0.64 mm) silicone wire, red + black",1 m of each colour,,https://www.amazon.co.uk/dp/B00YP5WWW0,
 10,Battery,10-01,"Charge + 5V boost board (Type-C, 2A)",1,,https://www.amazon.co.uk/dp/B0D6XNC8LL,
 10,Battery,10-02,LiPo 3.7V single cell,1,,https://www.amazon.co.uk/dp/B095VLH7HH,
 10,Battery,10-03,MAX17048 battery gauge,1,,https://www.amazon.co.uk/dp/B0BGSN8PWV,

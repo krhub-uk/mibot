@@ -344,13 +344,13 @@ GO_PAGE = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta
 
 import csv as _csv
 def parts_page():
-    path = os.path.join(OUT, "downloads", "mibot_parts_v1.0.csv")
+    path = os.path.join(OUT, "downloads", "mibot_parts_v1.1.csv")
     if not os.path.exists(path):
         return '<div class="soon"><strong>Coming soon.</strong></div>'
     rows = list(_csv.DictReader(open(path, encoding="utf-8")))
     out = ['<p>Every part, numbered by bag: <strong>3-02</strong> means bag 3, item 2. Quantities are for one miBot. '
            'Links go to one place to buy each part; any equivalent part works.</p>',
-           '<p><a class="btn" href="../downloads/mibot_parts_v1.0.csv" download>Download the parts list (CSV)</a></p>']
+           '<p><a class="btn" href="../downloads/mibot_parts_v1.1.csv" download>Download the parts list (CSV)</a></p>']
     bags = {}
     for r in rows:
         bags.setdefault((int(r["bag"]), r["bag_name"]), []).append(r)
@@ -358,7 +358,7 @@ def parts_page():
         trs = []
         for r in items:
             link = f'<a href="{html.escape(r["buy_link"])}" rel="noopener nofollow">Buy</a>' if r["buy_link"] else "—"
-            opt = " <em>(optional)</em>" if r.get("optional", "").strip() else ""
+            _o = r.get("optional", "").strip().lower(); opt = (" <em>(pending)</em>" if _o == "pending" else " <em>(optional)</em>") if _o else ""
             note = html.escape(r.get("note", ""))
             trs.append(f'<tr><td><strong>{html.escape(r["code"])}</strong></td><td>{html.escape(r["part"])}{opt}'
                        f'{"<br><small>" + note + "</small>" if note else ""}</td><td>{html.escape(r["qty_per_miBot"])}</td><td>{link}</td></tr>')
