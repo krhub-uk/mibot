@@ -383,6 +383,8 @@ def os_block():
         '<li>On USB only? Set <strong>USB_SAFE</strong> to 1 in settings.h. USB and battery/bench power never together.</li>'
         '<li>Plug the camera straight into the board: no ribbon extension.</li></ol>')
 
+CODE_SOON = {f"l{n}" for n in range(2,13)} | {"c1","c2","c3"}
+
 def page(title, body, depth):
     root = "../" * depth
     return f"""<!doctype html>
@@ -405,6 +407,14 @@ def page(title, body, depth):
 
 def holding(slug, title, section, blurb):
     t = html.escape(title)
+    if slug in CODE_SOON:
+        body = f"""<p class="eyebrow">{html.escape(section)}</p>
+<h1>{t}</h1>
+<p>{html.escape(blurb)}</p>
+<div class="soon"><strong>Code coming soon.</strong> The tested code for <em>{t}</em> goes up here once it has passed on the test build. Your QR code is working, so keep the book handy and check back.</div>
+<p class="tip">In doubt? Stop and check.</p>
+<p>Short link: <span class="link">mibot.krhub.uk/{slug}</span></p>"""
+        return page(title, body, 1)
     if slug in CONTENT:
         body = f"""<p class="eyebrow">{html.escape(section)}</p>
 <h1>{t}</h1>
@@ -431,8 +441,8 @@ def landing():
     body = f"""<p class="eyebrow">Free book · Wire it · Code it · Build it</p>
 <h1>Build your own miBot</h1>
 <p>miBot is a desk buddy you wire, code and build yourself, one training at a time. The book is free for everyone.</p>
-<p><a class="btn" href="#" aria-disabled="true">Download the free book (coming before Christmas)</a></p>
-<div class="soon"><strong>The site is being built.</strong> Every page the book links to is already here; the code and downloads arrive as each chapter is tested.</div>
+<p><a class="btn" href="#" aria-disabled="true">Build book coming in 2027</a></p>
+<div class="soon"><strong>The free build book is coming in 2027.</strong> Every page the book links to is already here, with tested code, the parts list, wiring and patterns. More code arrives as each chapter passes its test.</div>
 {idx}"""
     return page("Build your own miBot", body, 0)
 
